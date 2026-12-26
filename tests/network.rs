@@ -404,3 +404,54 @@ fn finite_refill() {
     p.send_bytes(A, [2, 0]);
     assert_eq!(phases(&s, 8), [0, 2, 0, 2, 3]);
 }
+#[test]
+fn gate_before_binding_and_duplicate_after_completion() {
+    let s = System::new();
+    let t = Program::from_file(&s, "target/wasm32v1-none/release/probe.wasm");
+    let p = Program::from_file(&s, "target/wasm32v1-none/release/chronos.wasm");
+    t.send_bytes(A, p.id().into_bytes());
+    assert!(s.run_next_block().failed.is_empty());
+    p.send_bytes(A, [t.id().into_bytes().to_vec(), vec![1]].concat());
+    assert!(s.run_next_block().failed.is_empty());
+    let cmd = keyed(0, [0, 1, 1, 1, 3, 255, 255]);
+    for b in [cmd.clone(), vec![250; 33], vec![8; 48]] {
+        let m = p.send_bytes(A, b);
+        assert!(s.run_next_block().failed.contains(&m));
+    }
+    t.send_bytes_with_gas(
+        A,
+        [vec![253], p.id().into_bytes().to_vec()].concat(),
+        12_000_000_000,
+        0,
+    );
+    assert!(s.run_next_block().failed.is_empty());
+    t.send_bytes(A, [249]);
+    assert!(s.run_next_block().log().iter().any(|l| l.payload() == [1]));
+    p.send_bytes(A, cmd.clone());
+    assert_eq!(phases(&s, 4), [0, 2, 3]);
+    let m = p.send_bytes(A, cmd);
+    assert!(s.run_next_block().failed.contains(&m));
+}
+#[test]
+fn halt_covers_full_active_book() {
+    let s = System::new();
+    let (p, _) = bound(&s);
+    for id in 0..16 {
+        p.send_bytes_with_gas(A, keyed(id, [0, 32, 1, 1, 3, 255, 255]), 42_000_000_000, 0);
+        assert_eq!(phases(&s, 1), [0]);
+    }
+    p.send_bytes(A, [240, 1]);
+    assert!(phases(&s, 35).is_empty());
+    for id in 0..16 {
+        p.send_bytes(A, [7, id]);
+        assert_eq!(phases(&s, 1), [1]);
+    }
+    p.send_bytes(A, [3, 0]);
+    assert_eq!(phases(&s, 1), [6]);
+    p.send_bytes(A, [241, 0]);
+    assert!(s
+        .run_next_block()
+        .log()
+        .iter()
+        .any(|l| l.payload() == [241, 1, 1, 1, 112]));
+}

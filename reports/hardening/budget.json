@@ -1,0 +1,11 @@
+{
+  "denomination": "VARA",
+  "fees": "4.317943239400",
+  "gasCaps": "5.599042695200",
+  "pulseReservationIncluded": "2.600000000000",
+  "twoProgramDepositsAndWallet": "3.000000000000",
+  "gross": "12.916985934600",
+  "buffer": "1.983397186920",
+  "withBuffer": "14.900383121520",
+  "shortfallVsSeven": "7.900383121520"
+}

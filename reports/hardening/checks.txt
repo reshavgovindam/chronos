@@ -1,0 +1,15 @@
+Second checkout from public candidate a9679f2 with a separate build directory
+target/wasm32v1-none/release/chronos.wasm: OK
+target/wasm32v1-none/release/probe.wasm: OK
+rustc 1.100.1 (20ddd0171 2026-11-25)
+v22.24.0
+chronos code ID 0x8e4312c37c20b586e6ab005db9e28f9a34314eaa5eac898546ace71da7752e50
+chronos 67288 bytes · verified imports, entry points and local digest 59b8acb7ea184c247539b5b5009720b2c7e6be858a93d26f0b813181084e323f
+probe code ID 0xfbd22cc9d6a99fe8e2ee88ae1b39ddef69c9760afd310784f2082d1cea198307
+probe 45514 bytes · verified imports, entry points and local digest 181f55e0e1674b61689325eb0f092d93db790aa4fdebb7724e6fb351b447703c
+Offline checks only. No RPC, deployment, signing or network verification.
+PASS offline stage payloads, actor pins, mock fees, gas margin and genesis rejection
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+3ecaeb9642e6520fddeff0d9c319c37dd503e1452525a20b062bdaf1b6f9ed92  Cargo.lock
+170c79991a3a3f7438318e10c0e2e2ac82a58fe617c5716bc7bb596bc8f53bd8  target/live/fixture.wasm

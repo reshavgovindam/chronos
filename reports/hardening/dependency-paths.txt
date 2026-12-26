@@ -1,0 +1,495 @@
+Wasm normal and build graph
+chronos v0.1.0 (<repo>)
+gstd v2.2.1
+arrayvec v0.7.9
+const_format v0.2.37
+const_format_proc_macros v0.2.37 (proc-macro)
+proc-macro2 v1.0.107
+unicode-ident v1.0.27
+quote v1.0.47
+proc-macro2 v1.0.107 (*)
+unicode-xid v0.2.6
+konst v0.2.20
+konst_macro_rules v0.2.19
+futures v0.3.34
+futures-channel v0.3.34
+futures-core v0.3.34
+futures-sink v0.3.34
+futures-core v0.3.34
+futures-io v0.3.34
+futures-sink v0.3.34
+futures-task v0.3.34
+futures-util v0.3.34
+futures-core v0.3.34
+futures-sink v0.3.34
+futures-task v0.3.34
+pin-project-lite v0.2.19
+slab v0.4.12
+galloc v2.2.1
+gear-dlmalloc v0.2.1
+static_assertions v1.1.0
+str-buf v3.0.3
+gear-workspace-hack v0.1.0
+gcore v2.2.1
+arrayvec v0.7.9
+gear-core-errors v2.2.1
+enum-iterator v1.5.0
+enum-iterator-derive v1.5.0 (proc-macro)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v2.0.119
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+unicode-ident v1.0.27
+gear-workspace-hack v0.1.0
+parity-scale-codec v3.7.5
+arrayvec v0.7.9
+byte-slice-cast v1.2.3
+const_format v0.2.37 (*)
+impl-trait-for-tuples v0.2.3 (proc-macro)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v2.0.119 (*)
+parity-scale-codec-derive v3.7.5 (proc-macro)
+proc-macro-crate v3.5.0
+toml_edit v0.25.22+spec-1.1.0
+indexmap v2.15.0
+equivalent v1.0.3
+hashbrown v0.17.2
+toml_datetime v1.1.3+spec-1.1.0
+toml_parser v1.1.7+spec-1.1.0
+winnow v1.0.5
+winnow v1.0.5
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v2.0.119 (*)
+rustversion v1.0.23 (proc-macro)
+scale-decode v0.16.2
+parity-scale-codec v3.7.5 (*)
+primitive-types v0.13.1
+fixed-hash v0.8.0
+rustc-hex v2.1.0
+static_assertions v1.1.0
+uint v0.10.2
+byteorder v1.5.1
+crunchy v0.2.4
+hex v0.4.3
+static_assertions v1.1.0
+scale-bits v0.7.0
+parity-scale-codec v3.7.5 (*)
+scale-type-resolver v0.2.0
+smallvec v1.16.7
+scale-decode-derive v0.16.2 (proc-macro)
+darling v0.20.11
+darling_core v0.20.11
+fnv v1.0.7
+ident_case v1.0.1
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+strsim v0.11.1
+syn v2.0.119 (*)
+darling_macro v0.20.11 (proc-macro)
+darling_core v0.20.11 (*)
+quote v1.0.47 (*)
+syn v2.0.119 (*)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v2.0.119 (*)
+scale-type-resolver v0.2.0 (*)
+smallvec v1.16.7
+thiserror v2.0.21
+thiserror-impl v2.0.21 (proc-macro)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v3.0.10
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+unicode-ident v1.0.27
+scale-encode v0.10.1
+parity-scale-codec v3.7.5 (*)
+primitive-types v0.13.1 (*)
+scale-bits v0.7.0 (*)
+scale-encode-derive v0.10.1 (proc-macro)
+darling v0.20.11 (*)
+proc-macro-crate v3.5.0 (*)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v2.0.119 (*)
+scale-type-resolver v0.2.0 (*)
+smallvec v1.16.7
+thiserror v2.0.21 (*)
+scale-info v2.11.6
+cfg-if v1.0.5
+derive_more v1.0.0
+derive_more-impl v1.0.0 (proc-macro)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v2.0.119 (*)
+parity-scale-codec v3.7.5 (*)
+scale-info-derive v2.11.6 (proc-macro)
+proc-macro-crate v3.5.0 (*)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v2.0.119 (*)
+thiserror v2.0.21 (*)
+gear-stack-buffer v2.2.1
+gear-workspace-hack v0.1.0
+gear-workspace-hack v0.1.0
+gprimitives v2.2.1
+bytemuck v1.25.2
+bytemuck_derive v1.12.1 (proc-macro)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v3.0.10 (*)
+derive_more v2.1.1
+derive_more-impl v2.1.1 (proc-macro)
+convert_case v0.10.0
+unicode-segmentation v1.14.0
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v2.0.119 (*)
+unicode-xid v0.2.6
+rustc_version v0.4.1
+semver v1.0.28
+gear-ss58 v2.2.1
+blake2 v0.10.6
+digest v0.10.7
+block-buffer v0.10.4
+generic-array v0.14.7
+typenum v1.20.1
+version_check v0.9.5
+crypto-common v0.1.7
+generic-array v0.14.7 (*)
+typenum v1.20.1
+subtle v2.6.1
+bs58 v0.5.1
+gear-workspace-hack v0.1.0
+hex v0.4.3
+gear-workspace-hack v0.1.0
+hex v0.4.3
+primitive-types v0.12.2
+fixed-hash v0.8.0 (*)
+impl-codec v0.6.0
+parity-scale-codec v3.7.5 (*)
+scale-info v2.11.6 (*)
+uint v0.9.5
+byteorder v1.5.1
+crunchy v0.2.4
+hex v0.4.3
+static_assertions v1.1.0
+scale-decode v0.16.2 (*)
+scale-encode v0.10.1 (*)
+scale-info v2.11.6 (*)
+thiserror v2.0.21 (*)
+gsys v2.2.1
+bytemuck v1.25.2 (*)
+gear-workspace-hack v0.1.0
+paste v1.0.15 (proc-macro)
+thiserror v2.0.21 (*)
+gear-core-errors v2.2.1 (*)
+gear-workspace-hack v0.1.0
+gprimitives v2.2.1 (*)
+gstd-codegen v2.2.1 (proc-macro)
+gear-workspace-hack v0.1.0
+gprimitives v2.2.1
+bytemuck v1.25.2
+bytemuck_derive v1.12.1 (proc-macro) (*)
+derive_more v2.1.1
+derive_more-impl v2.1.1 (proc-macro) (*)
+gear-ss58 v2.2.1
+blake2 v0.10.6
+digest v0.10.7
+block-buffer v0.10.4
+generic-array v0.14.7
+typenum v1.20.1
+version_check v0.9.5
+crypto-common v0.1.7
+generic-array v0.14.7 (*)
+typenum v1.20.1
+subtle v2.6.1
+bs58 v0.5.1
+gear-workspace-hack v0.1.0
+hex v0.4.3
+gear-workspace-hack v0.1.0
+hex v0.4.3
+primitive-types v0.12.2
+fixed-hash v0.8.0
+rustc-hex v2.1.0
+static_assertions v1.1.0
+impl-codec v0.6.0
+parity-scale-codec v3.7.5
+arrayvec v0.7.9
+byte-slice-cast v1.2.3
+const_format v0.2.37
+const_format_proc_macros v0.2.37 (proc-macro) (*)
+konst v0.2.20
+konst_macro_rules v0.2.19
+impl-trait-for-tuples v0.2.3 (proc-macro) (*)
+parity-scale-codec-derive v3.7.5 (proc-macro) (*)
+rustversion v1.0.23 (proc-macro)
+scale-info v2.11.6
+cfg-if v1.0.5
+derive_more v1.0.0
+derive_more-impl v1.0.0 (proc-macro) (*)
+parity-scale-codec v3.7.5 (*)
+scale-info-derive v2.11.6 (proc-macro) (*)
+uint v0.9.5
+byteorder v1.5.1
+crunchy v0.2.4
+hex v0.4.3
+static_assertions v1.1.0
+thiserror v2.0.21
+thiserror-impl v2.0.21 (proc-macro) (*)
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v2.0.119 (*)
+hashbrown v0.14.5
+ahash v0.8.17
+cfg-if v1.0.5
+getrandom v0.4.4
+cfg-if v1.0.5
+wasm-bindgen v0.2.130
+cfg-if v1.0.5
+wasm-bindgen-macro v0.2.130 (proc-macro)
+quote v1.0.47 (*)
+wasm-bindgen-macro-support v0.2.130
+bumpalo v3.20.4
+proc-macro2 v1.0.107 (*)
+quote v1.0.47 (*)
+syn v3.0.10 (*)
+wasm-bindgen-shared v0.2.130
+unicode-ident v1.0.27
+wasm-bindgen-shared v0.2.130
+unicode-ident v1.0.27
+rustversion v1.0.23 (proc-macro)
+once_cell v1.21.4
+zerocopy v0.8.66
+version_check v0.9.5
+allocator-api2 v0.2.22
+hex v0.4.3
+parity-scale-codec v3.7.5 (*)
+scale-info v2.11.6 (*)
+thiserror v2.0.21 (*)
+waker-fn v1.2.0
+
+probe v0.1.0 (<repo>/demo)
+gstd v2.2.1 (*)
+
+crypto-bigint v0.5.5
+└── elliptic-curve v0.13.8
+    ├── ecdsa v0.16.9
+    │   └── k256 v0.13.4
+    │       ├── frame-support v38.2.0
+    │       │   ├── frame-benchmarking v38.1.1
+    │       │   │   └── gear-common v2.2.1
+    │       │   │       └── gtest v2.2.1
+    │       │   │           [dev-dependencies]
+    │       │   │           └── chronos v0.1.0 (<repo>)
+    │       │   ├── frame-system v38.0.0
+    │       │   │   ├── frame-benchmarking v38.1.1 (*)
+    │       │   │   └── gear-common v2.2.1 (*)
+    │       │   └── gear-common v2.2.1 (*)
+    │       └── sp-core v34.0.0
+    │           ├── frame-benchmarking v38.1.1 (*)
+    │           ├── frame-support v38.2.0 (*)
+    │           ├── frame-system v38.0.0 (*)
+    │           ├── gear-common v2.2.1 (*)
+    │           ├── gear-sandbox v2.2.1
+    │           │   └── gear-core-backend v2.2.1
+    │           │       └── gear-core-processor v2.2.1
+    │           │           └── gtest v2.2.1 (*)
+    │           ├── sp-api v34.0.0
+    │           │   ├── frame-benchmarking v38.1.1 (*)
+    │           │   ├── frame-support v38.2.0 (*)
+    │           │   └── sp-genesis-builder v0.15.1
+    │           │       └── frame-support v38.2.0 (*)
+    │           ├── sp-application-crypto v38.0.0
+    │           │   ├── frame-benchmarking v38.1.1 (*)
+    │           │   └── sp-runtime v39.0.5
+    │           │       ├── frame-benchmarking v38.1.1 (*)
+    │           │       ├── frame-support v38.2.0 (*)
+    │           │       ├── frame-system v38.0.0 (*)
+    │           │       ├── gear-common v2.2.1 (*)
+    │           │       ├── sp-api v34.0.0 (*)
+    │           │       ├── sp-genesis-builder v0.15.1 (*)
+    │           │       ├── sp-inherents v34.0.0
+    │           │       │   └── frame-support v38.2.0 (*)
+    │           │       ├── sp-staking v36.0.0
+    │           │       │   └── frame-support v38.2.0 (*)
+    │           │       └── sp-version v37.0.0
+    │           │           ├── frame-system v38.0.0 (*)
+    │           │           └── sp-api v34.0.0 (*)
+    │           ├── sp-io v38.0.2
+    │           │   ├── frame-benchmarking v38.1.1 (*)
+    │           │   ├── frame-support v38.2.0 (*)
+    │           │   ├── frame-system v38.0.0 (*)
+    │           │   ├── gear-common v2.2.1 (*)
+    │           │   ├── sp-application-crypto v38.0.0 (*)
+    │           │   └── sp-runtime v39.0.5 (*)
+    │           ├── sp-keystore v0.40.0
+    │           │   └── sp-io v38.0.2 (*)
+    │           ├── sp-runtime v39.0.5 (*)
+    │           ├── sp-staking v36.0.0 (*)
+    │           ├── sp-state-machine v0.43.0
+    │           │   ├── frame-support v38.2.0 (*)
+    │           │   ├── sp-api v34.0.0 (*)
+    │           │   └── sp-io v38.0.2 (*)
+    │           └── sp-trie v37.0.0
+    │               ├── sp-api v34.0.0 (*)
+    │               ├── sp-io v38.0.2 (*)
+    │               └── sp-state-machine v0.43.0 (*)
+    └── k256 v0.13.4 (*)
+
+crypto-bigint v0.5.5
+├── crypto-bigint feature "generic-array"
+├── crypto-bigint feature "rand_core"
+└── crypto-bigint feature "zeroize"
+
+curve25519-dalek v4.1.3
+├── ed25519-dalek v2.2.0
+│   └── sp-io v38.0.2
+│       ├── frame-benchmarking v38.1.1
+│       │   └── gear-common v2.2.1
+│       │       └── gtest v2.2.1
+│       │           [dev-dependencies]
+│       │           └── chronos v0.1.0 (<repo>)
+│       ├── frame-support v38.2.0
+│       │   ├── frame-benchmarking v38.1.1 (*)
+│       │   ├── frame-system v38.0.0
+│       │   │   ├── frame-benchmarking v38.1.1 (*)
+│       │   │   └── gear-common v2.2.1 (*)
+│       │   └── gear-common v2.2.1 (*)
+│       ├── frame-system v38.0.0 (*)
+│       ├── gear-common v2.2.1 (*)
+│       ├── sp-application-crypto v38.0.0
+│       │   ├── frame-benchmarking v38.1.1 (*)
+│       │   └── sp-runtime v39.0.5
+│       │       ├── frame-benchmarking v38.1.1 (*)
+│       │       ├── frame-support v38.2.0 (*)
+│       │       ├── frame-system v38.0.0 (*)
+│       │       ├── gear-common v2.2.1 (*)
+│       │       ├── sp-api v34.0.0
+│       │       │   ├── frame-benchmarking v38.1.1 (*)
+│       │       │   ├── frame-support v38.2.0 (*)
+│       │       │   └── sp-genesis-builder v0.15.1
+│       │       │       └── frame-support v38.2.0 (*)
+│       │       ├── sp-genesis-builder v0.15.1 (*)
+│       │       ├── sp-inherents v34.0.0
+│       │       │   └── frame-support v38.2.0 (*)
+│       │       ├── sp-staking v36.0.0
+│       │       │   └── frame-support v38.2.0 (*)
+│       │       └── sp-version v37.0.0
+│       │           ├── frame-system v38.0.0 (*)
+│       │           └── sp-api v34.0.0 (*)
+│       └── sp-runtime v39.0.5 (*)
+├── ed25519-zebra v4.2.0
+│   └── sp-core v34.0.0
+│       ├── frame-benchmarking v38.1.1 (*)
+│       ├── frame-support v38.2.0 (*)
+│       ├── frame-system v38.0.0 (*)
+│       ├── gear-common v2.2.1 (*)
+│       ├── gear-sandbox v2.2.1
+│       │   └── gear-core-backend v2.2.1
+│       │       └── gear-core-processor v2.2.1
+│       │           └── gtest v2.2.1 (*)
+│       ├── sp-api v34.0.0 (*)
+│       ├── sp-application-crypto v38.0.0 (*)
+│       ├── sp-io v38.0.2 (*)
+│       ├── sp-keystore v0.40.0
+│       │   └── sp-io v38.0.2 (*)
+│       ├── sp-runtime v39.0.5 (*)
+│       ├── sp-staking v36.0.0 (*)
+│       ├── sp-state-machine v0.43.0
+│       │   ├── frame-support v38.2.0 (*)
+│       │   ├── sp-api v34.0.0 (*)
+│       │   └── sp-io v38.0.2 (*)
+│       └── sp-trie v37.0.0
+│           ├── sp-api v34.0.0 (*)
+│           ├── sp-io v38.0.2 (*)
+│           └── sp-state-machine v0.43.0 (*)
+└── schnorrkel v0.11.5
+    ├── sp-core v34.0.0 (*)
+    └── substrate-bip39 v0.6.1
+        └── sp-core v34.0.0 (*)
+
+curve25519-dalek v4.1.3
+├── curve25519-dalek feature "alloc"
+├── curve25519-dalek feature "digest"
+├── curve25519-dalek feature "legacy_compatibility"
+├── curve25519-dalek feature "precomputed-tables"
+└── curve25519-dalek feature "zeroize"
+
+tracing-subscriber v0.2.25
+└── sp-tracing v10.0.0
+    └── gp-runtime-interface v18.0.0
+        └── gear-sandbox-interface v2.2.1
+            └── gear-sandbox v2.2.1
+                └── gear-core-backend v2.2.1
+                    └── gear-core-processor v2.2.1
+                        └── gtest v2.2.1
+                            [dev-dependencies]
+                            └── chronos v0.1.0 (<repo>)
+
+tracing-subscriber v0.2.25
+├── tracing-subscriber feature "ansi"
+├── tracing-subscriber feature "ansi_term"
+├── tracing-subscriber feature "chrono"
+├── tracing-subscriber feature "default"
+├── tracing-subscriber feature "env-filter"
+├── tracing-subscriber feature "fmt"
+├── tracing-subscriber feature "json"
+├── tracing-subscriber feature "lazy_static"
+├── tracing-subscriber feature "matchers"
+├── tracing-subscriber feature "regex"
+├── tracing-subscriber feature "registry"
+├── tracing-subscriber feature "serde"
+├── tracing-subscriber feature "serde_json"
+├── tracing-subscriber feature "sharded-slab"
+├── tracing-subscriber feature "smallvec"
+├── tracing-subscriber feature "thread_local"
+├── tracing-subscriber feature "tracing"
+├── tracing-subscriber feature "tracing-log"
+└── tracing-subscriber feature "tracing-serde"
+
+wasmtime v44.0.3
+├── gear-lazy-pages v2.2.1
+│   ├── gear-lazy-pages-native-interface v2.2.1
+│   │   └── gtest v2.2.1
+│   │       [dev-dependencies]
+│   │       └── chronos v0.1.0 (<repo>)
+│   └── gtest v2.2.1 (*)
+├── gear-sandbox v2.2.1
+│   └── gear-core-backend v2.2.1
+│       └── gear-core-processor v2.2.1
+│           └── gtest v2.2.1 (*)
+├── gear-sandbox-host v2.2.1
+│   ├── gear-lazy-pages v2.2.1 (*)
+│   └── gear-sandbox-interface v2.2.1
+│       └── gear-sandbox v2.2.1 (*)
+└── gear-wasmtime-cache v2.2.1
+    ├── gear-sandbox v2.2.1 (*)
+    └── gear-sandbox-host v2.2.1 (*)
+
+wasmtime v44.0.3
+├── wasmtime feature "anyhow"
+├── wasmtime feature "cache"
+├── wasmtime feature "once_cell"
+├── wasmtime feature "runtime"
+├── wasmtime feature "std"
+├── wasmtime feature "wasmtime-jit-icache-coherence"
+└── wasmtime feature "winch"
+
+wasmtime v8.0.1
+└── gp-wasm-interface v15.0.0
+    ├── gear-sandbox-interface v2.2.1
+    │   └── gear-sandbox v2.2.1
+    │       └── gear-core-backend v2.2.1
+    │           └── gear-core-processor v2.2.1
+    │               └── gtest v2.2.1
+    │                   [dev-dependencies]
+    │                   └── chronos v0.1.0 (<repo>)
+    └── gp-runtime-interface v18.0.0
+        └── gear-sandbox-interface v2.2.1 (*)
+
+wasmtime v8.0.1
+└── gp-wasm-interface v15.0.0
