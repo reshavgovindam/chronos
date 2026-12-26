@@ -1,0 +1,104 @@
+{
+  "endpoint": "wss://rpc.vara.network",
+  "genesis": "0xfe1b4c55fd4d668101126434206571a7838a8b6b93a6d1b95d607e78e6c53763",
+  "at": "2026-12-26T12:04:26.126Z",
+  "artifacts": [
+    {
+      "name": "probe",
+      "bytes": 37056,
+      "sha": "d38cc3255dd7995fcdde607822f89b3eee799d9c074c45d00f9d88ded3361bfe",
+      "id": "0x0017cf95d48243275b359430b30de8b5c3360de5ee4e792a3dd96ab82eb1fc56",
+      "exists": false,
+      "gas": {
+        "min_limit": 535596377,
+        "reserved": 0,
+        "burned": 535596377,
+        "may_be_returned": 0,
+        "waited": false
+      }
+    },
+    {
+      "name": "chronos",
+      "bytes": 63808,
+      "sha": "81e99d6d89c8ca8fcc54ddef737722bb8d4f183b656255e01c53e4327af24f75",
+      "id": "0xe5ebe8aa0b55fbcde5d44920c51ca8a13470d99620bdb29ad1e669aff23bfed5",
+      "exists": false,
+      "gas": {
+        "min_limit": 430461524,
+        "reserved": 0,
+        "burned": 430461524,
+        "may_be_returned": 0,
+        "waited": false
+      }
+    }
+  ],
+  "quotes": [
+    {
+      "label": "probe",
+      "limit": "1071192754",
+      "fee": "1958790745300",
+      "callBytes": 37109
+    },
+    {
+      "label": "chronos",
+      "limit": "860923048",
+      "fee": "2040048062600",
+      "callBytes": 63894
+    },
+    {
+      "label": "bind",
+      "limit": "2000000000",
+      "fee": "142363441000",
+      "callBytes": 93
+    },
+    {
+      "label": "pulse",
+      "limit": "300000000000",
+      "fee": "142362769600",
+      "callBytes": 84
+    },
+    {
+      "label": "pulse60",
+      "limit": "60000000000",
+      "fee": "142362769600",
+      "callBytes": 84
+    }
+  ],
+  "properties": {
+    "isEthereum": false,
+    "ss58Format": null,
+    "tokenDecimals": [
+      12
+    ],
+    "tokenSymbol": [
+      "VARA"
+    ],
+    "ss58format": 137
+  },
+  "health": {
+    "peers": 57,
+    "isSyncing": false,
+    "shouldHavePeers": true
+  },
+  "runtime": 20201,
+  "ed": "1000000000000",
+  "price": "100",
+  "blockLimit": "750000000000",
+  "scheduler": {
+    "reserveThreshold": "1",
+    "waitlistCost": "100",
+    "mailboxCost": "100",
+    "reservationCost": "100",
+    "dispatchHoldCost": "100"
+  },
+  "first": {
+    "height": 38837082,
+    "hash": "0xb1a6718c73918fda5a87f8c16c6941005e5354b54c821f7523226dc861e30f9e",
+    "time": "2026-12-26T12:04:18.000Z"
+  },
+  "last": {
+    "height": 38837087,
+    "hash": "0x4f9b65931d5152ccd647f9df991c5fb6713ca85b179ba610b0b9157c6c655309",
+    "time": "2026-12-26T12:04:33.000Z"
+  }
+}

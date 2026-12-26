@@ -1,0 +1,174 @@
+{
+  "network": {
+    "mode": "gear-dev",
+    "chain": "Development",
+    "genesis": "0xd6409f9c999de2fee1f4c8787fecab2533d8ff20fe7649614ed80415b9cc7129",
+    "runtime": "vara-testnet",
+    "version": 20200,
+    "peers": 0,
+    "height": 104,
+    "finalized": "0x3b264df7333db7d3bc41c8b2056af45892b173168e044c989b2ffa1b8352d268"
+  },
+  "transactions": [
+    {
+      "stage": "probe",
+      "minimum": "535604393",
+      "gas": "50000000000",
+      "method": "uploadProgram",
+      "inclusionFee": "1958790746900",
+      "payload": "0x",
+      "tx": "0xe9ba3db744c3294ea63e4db455601c6f35615f7a5b0c10e445f7d795e7f1b4ae",
+      "block": 27,
+      "hash": "0x767cab2c9e0bfd6af31ddaab1cd6ef451bf23a67db96b07e6ad04bb79353cc1b",
+      "queue": "0x64497e1bbb0ad5005b05f7a774d9c009c4c09fcc41ac87eb9bebb8d0f8e97825",
+      "destination": "0x4ad5b2df86b1df402bd89802becd81e366f0e4ba1238f4f3f1ba7daf5f87b558",
+      "fee": "1958790746900",
+      "reply": {
+        "id": "0x576b8928ffe6816c5c5d4c5b1777fd428d6b459c958f50f5ab53a54277da1b8e",
+        "source": "0x4ad5b2df86b1df402bd89802becd81e366f0e4ba1238f4f3f1ba7daf5f87b558",
+        "destination": "0xd43593c715fdd31c61141abd04a99fd6822c8558854ccde39a5684e7a56da27d",
+        "payload": "0x",
+        "value": 0,
+        "details": {
+          "to": "0x64497e1bbb0ad5005b05f7a774d9c009c4c09fcc41ac87eb9bebb8d0f8e97825",
+          "code": {
+            "success": "Auto"
+          }
+        }
+      },
+      "programBalance": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "before": {
+        "free": "1000000000000000000000",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "after": {
+        "free": "999999996987648813800",
+        "reserved": "0",
+        "frozen": "0"
+      }
+    },
+    {
+      "stage": "chronos",
+      "minimum": "430485572",
+      "gas": "50000000000",
+      "method": "uploadProgram",
+      "inclusionFee": "2040048067400",
+      "payload": "0x4ad5b2df86b1df402bd89802becd81e366f0e4ba1238f4f3f1ba7daf5f87b55801",
+      "tx": "0x1511987dfa90a703a4df8543797558e6074cac68d0c60fc9ed958b260d685f76",
+      "block": 31,
+      "hash": "0xde66e38eac07a2cff535d6eb0a4304459b9974019c63a6590648e1f83c52d163",
+      "queue": "0x4ebe63098a8dad45995758f0f825312bf4160c0bbc35b17f2974034d0daa5b4d",
+      "destination": "0x0f830c0dfa00ec39678315d3efe99eea3f00d703dcc28fba0e6ef8e7b5b25abc",
+      "fee": "2040048067400",
+      "reply": {
+        "id": "0xdbbc1fd036c5c7ba6961031ccda671eeba01731b4b575691cf4d12fc142f94c5",
+        "source": "0x0f830c0dfa00ec39678315d3efe99eea3f00d703dcc28fba0e6ef8e7b5b25abc",
+        "destination": "0xd43593c715fdd31c61141abd04a99fd6822c8558854ccde39a5684e7a56da27d",
+        "payload": "0x",
+        "value": 0,
+        "details": {
+          "to": "0x4ebe63098a8dad45995758f0f825312bf4160c0bbc35b17f2974034d0daa5b4d",
+          "code": {
+            "success": "Auto"
+          }
+        }
+      },
+      "programBalance": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "before": {
+        "free": "999999996987648813800",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "after": {
+        "free": "999999993904552189200",
+        "reserved": "0",
+        "frozen": "0"
+      }
+    },
+    {
+      "stage": "bind",
+      "minimum": "801661589",
+      "gas": "50000000000",
+      "method": "sendMessage",
+      "inclusionFee": "142363441000",
+      "payload": "0xfd0f830c0dfa00ec39678315d3efe99eea3f00d703dcc28fba0e6ef8e7b5b25abc",
+      "tx": "0xff274b97617cf06d087bb04b72777f5a19006db150ee395d5cbea05cfbd803d9",
+      "block": 35,
+      "hash": "0xd29e26bc6e117440e66f4f109e2464b1f2da824edaf7de65f757141d94706791",
+      "queue": "0x4ec952f9fe4567a79fd938acb7d896bd45f851e25dbbfd6dbf44bbcf0ade4646",
+      "destination": "0x4ad5b2df86b1df402bd89802becd81e366f0e4ba1238f4f3f1ba7daf5f87b558",
+      "fee": "142363441000",
+      "reply": {
+        "id": "0x63bbabb90cf3ecd1e0e80a7ba587b004b52292a853e33ec51e305f32c36f91dc",
+        "source": "0x4ad5b2df86b1df402bd89802becd81e366f0e4ba1238f4f3f1ba7daf5f87b558",
+        "destination": "0xd43593c715fdd31c61141abd04a99fd6822c8558854ccde39a5684e7a56da27d",
+        "payload": "0x01",
+        "value": 0,
+        "details": {
+          "to": "0x4ec952f9fe4567a79fd938acb7d896bd45f851e25dbbfd6dbf44bbcf0ade4646",
+          "code": {
+            "success": "Manual"
+          }
+        }
+      },
+      "programBalance": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "before": {
+        "free": "999999993904552189200",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "after": {
+        "free": "999999993682022589300",
+        "reserved": "0",
+        "frozen": "0"
+      }
+    }
+  ],
+  "ed": "1000000000000",
+  "price": "100",
+  "simulation": [
+    {
+      "gasLimit": "45000000000",
+      "reply": {
+        "payload": "0x",
+        "value": 0,
+        "code": {
+          "success": "Auto"
+        }
+      }
+    },
+    {
+      "gasLimit": "60000000000",
+      "reply": {
+        "payload": "0x",
+        "value": 0,
+        "code": {
+          "success": "Auto"
+        }
+      }
+    },
+    {
+      "gasLimit": "300000000000",
+      "reply": {
+        "payload": "0x",
+        "value": 0,
+        "code": {
+          "success": "Auto"
+        }
+      }
+    }
+  ]
+}

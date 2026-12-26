@@ -1,0 +1,26 @@
+{
+  "twoUploadsAtMinimumWithWallet": "7.095444598000",
+  "bindGasProxy": "0.080166158900",
+  "scenarios": {
+    "pulse60": {
+      "fees": "4.283565018500",
+      "gasCaps": "6.393211580200",
+      "depositsPlusWallet": "3.000000000000",
+      "gross": "13.676776598700",
+      "sequentialAfterEstimatedRefunds": "13.460336967500",
+      "buffer": "2.135355319740",
+      "withBuffer": "15.812131918440",
+      "shortfallVsSeven": "8.812131918440"
+    },
+    "pulse": {
+      "fees": "4.283565018500",
+      "gasCaps": "30.393211580200",
+      "depositsPlusWallet": "3.000000000000",
+      "gross": "37.676776598700",
+      "sequentialAfterEstimatedRefunds": "37.460336967500",
+      "buffer": "6.935355319740",
+      "withBuffer": "44.612131918440",
+      "shortfallVsSeven": "37.612131918440"
+    }
+  }
+}
