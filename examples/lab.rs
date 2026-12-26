@@ -1,11 +1,17 @@
 // Deterministically replay a bounded local session. No RPC, wallet or file input.
-use gtest::{constants::DEFAULT_USER_ALICE as A, Program, System};
+use gtest::{constants::DEFAULT_USER_ALICE as A, ProgramBuilder, System};
 fn main() {
     let s = System::new();
-    let t = Program::from_file(&s, "target/wasm32v1-none/release/probe.wasm");
-    t.send_bytes(A, []);
+    let t = ProgramBuilder::from_binary(
+        include_bytes!("../target/wasm32v1-none/release/probe.wasm").as_slice(),
+    )
+    .build(&s);
+    let p = ProgramBuilder::from_binary(
+        include_bytes!("../target/wasm32v1-none/release/chronos.wasm").as_slice(),
+    )
+    .build(&s);
+    t.send_bytes(A, p.id().into_bytes());
     assert!(s.run_next_block().failed.is_empty());
-    let p = Program::from_file(&s, "target/wasm32v1-none/release/chronos.wasm");
     p.send_bytes(A, [t.id().into_bytes().to_vec(), vec![1]].concat());
     assert!(s.run_next_block().failed.is_empty());
     t.send_bytes(A, [vec![253], p.id().into_bytes().to_vec()].concat());

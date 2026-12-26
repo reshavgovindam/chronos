@@ -1,0 +1,52 @@
+{
+  "first": {
+    "mode": "gear-dev",
+    "chain": "Development",
+    "genesis": "0xd6409f9c999de2fee1f4c8787fecab2533d8ff20fe7649614ed80415b9cc7129",
+    "runtime": "vara-testnet",
+    "version": 20200,
+    "peers": 0,
+    "height": 18,
+    "finalized": "0xf49c8ea81b4968cc72f1220efd208fb8844b9535eced734cb488490c58535646"
+  },
+  "last": {
+    "mode": "gear-dev",
+    "chain": "Development",
+    "genesis": "0xd6409f9c999de2fee1f4c8787fecab2533d8ff20fe7649614ed80415b9cc7129",
+    "runtime": "vara-testnet",
+    "version": 20200,
+    "peers": 0,
+    "height": 21,
+    "finalized": "0x59cba2e8aaa57fd7ddfe3898881ce6f0f34f35f3147e4e893fb4258c21eccbbb"
+  },
+  "results": {
+    "registry": {
+      "min_limit": 556118481,
+      "reserved": 0,
+      "burned": 556118481,
+      "may_be_returned": 0,
+      "waited": false
+    },
+    "scheduler": {
+      "min_limit": 439094995,
+      "reserved": 0,
+      "burned": 439094995,
+      "may_be_returned": 0,
+      "waited": false
+    },
+    "pulseAdapter": {
+      "min_limit": 33399339064,
+      "reserved": 0,
+      "burned": 1399337964,
+      "may_be_returned": 0,
+      "waited": false
+    },
+    "repeatAdapter": {
+      "min_limit": 111399339064,
+      "reserved": 0,
+      "burned": 1399337964,
+      "may_be_returned": 0,
+      "waited": false
+    }
+  }
+}

@@ -67,7 +67,7 @@ impl Job {
         match (self.phase, op) {
             (Queued, 1) => self.phase = Paused,
             (Paused | Unfunded, 2) => self.phase = Queued,
-            (Queued | Paused | Unfunded | Unknown | Failed, 3) => self.phase = Cancelled,
+            (Queued | Paused | Unfunded | Failed, 3) => self.phase = Cancelled,
             (Queued | Paused | Unfunded, 4) if d > 0 => {
                 self.delay = d;
                 self.phase = Queued
@@ -113,14 +113,18 @@ mod chain {
     use gstd::{exec, msg, ActorId, MessageId, ReservationId};
     struct Entry {
         owner: ActorId,
-        key: Option<[u8; 16]>,
+        key: [u8; 16],
+        ticks: u8,
+        query: Option<MessageId>,
         job: Job,
         request: Option<MessageId>,
         last: [u8; 2],
     }
     struct Book {
         target: ActorId,
-        creator: Option<ActorId>,
+        creator: ActorId,
+        halted: bool,
+        paired: bool,
         entries: Vec<Entry>,
     }
     static mut BOOK: Option<Book> = None;
@@ -130,14 +134,22 @@ mod chain {
     const G: u64 = 1_000_000_000;
     #[no_mangle]
     extern "C" fn init() {
+        assert_eq!(msg::size(), 33);
         let init = msg::load_bytes().unwrap();
-        assert!(init.len() == 32 || (init.len() == 33 && init[32] == 1));
+        assert!(init[32] == 1 && msg::source() != exec::program_id());
         let target = ActorId::from(<[u8; 32]>::try_from(&init[..32]).unwrap());
-        assert!(!target.is_zero() && target != exec::program_id() && msg::value() == 0);
+        assert!(
+            target != msg::source()
+                && !target.is_zero()
+                && target != exec::program_id()
+                && msg::value() == 0
+        );
         unsafe {
             BOOK = Some(Book {
                 target,
-                creator: (init.len() == 33).then(msg::source),
+                creator: msg::source(),
+                halted: false,
+                paired: false,
                 entries: vec![],
             })
         }
@@ -164,7 +176,14 @@ mod chain {
         let receipt = msg::send_bytes_with_gas(e.owner, event, 0, 0).unwrap();
         exec::reply_deposit(receipt, 3 * G).unwrap();
     }
-    fn schedule(id: u8, e: &mut Entry) {
+    fn active(s: &Book) -> usize {
+        s.entries
+            .iter()
+            .filter(|e| !matches!(e.job.phase, Done | Failed | Cancelled))
+            .count()
+    }
+    const TICK: u64 = 26 * G;
+    fn schedule(id: u8, e: &mut Entry, refill: bool) {
         let j = &mut e.job;
         if j.phase == Queued {
             j.epoch = j.epoch.checked_add(1).unwrap();
@@ -176,8 +195,17 @@ mod chain {
             j.due = exec::block_height().checked_add(delay).unwrap();
             let mut data = vec![9, id];
             data.extend(j.epoch.to_le_bytes());
-            let gas = exec::gas_available().saturating_sub(18 * G);
-            if gas < 20 * G
+            // Reserve only the remaining bounded window, never the caller's surplus.
+            if refill {
+                let per_run: u8 = j
+                    .graph
+                    .iter()
+                    .map(|n| if matches!(n[0], 2 | 17) { 3 } else { 1 })
+                    .sum();
+                e.ticks = j.left.min(10).min(per_run.saturating_mul(j.runs));
+            }
+            let gas = TICK * u64::from(e.ticks);
+            if e.ticks == 0
                 || ReservationId::reserve(gas, delay + 5)
                     .and_then(|r| {
                         msg::send_bytes_delayed_from_reservation(
@@ -204,33 +232,56 @@ mod chain {
         let src = msg::source();
         let s = book();
         let now = exec::block_height();
-        if matches!(b[0], 0 | 8) {
-            assert!(s.creator.is_none_or(|owner| owner == src && b[0] == 8));
-            let (key, plan) = if b[0] == 8 {
-                assert!(b.len() >= 24 && matches!(b[17], 0 | 10));
-                let k = <[u8; 16]>::try_from(&b[1..17]).unwrap();
-                assert!(
-                    !s.entries.iter().any(|e| e.owner == src && e.key == Some(k)),
-                    "duplicate create"
-                );
-                (Some(k), &b[17..])
-            } else {
-                (None, b.as_slice())
-            };
-            assert!(
-                s.entries.len() < 128 && s.entries.iter().filter(|e| e.owner == src).count() < 16
-            );
-            let job = Job::parse(plan).unwrap();
-            assert!(job.slot.is_none() || s.creator == Some(src));
+        if b[0] == 250 {
+            assert!(src == s.target && b[1..] == s.creator.into_bytes());
+            s.paired = true;
+            msg::reply_bytes([1], 0).unwrap();
+            return;
+        }
+        if b[0] != 9 {
+            assert_eq!(src, s.creator);
+        }
+        if let [240, flag @ 0..=1] = b.as_slice() {
+            s.halted = *flag == 1;
+            for e in &mut s.entries {
+                if s.halted && e.job.phase == Queued {
+                    e.job.phase = Paused;
+                }
+            }
+            msg::reply_bytes([240, *flag], 0).unwrap();
+            return;
+        }
+        if b == [241, 0] {
+            msg::reply_bytes(
+                [
+                    241,
+                    s.halted as u8,
+                    s.paired as u8,
+                    16 - active(s) as u8,
+                    128 - s.entries.len() as u8,
+                ],
+                0,
+            )
+            .unwrap();
+            return;
+        }
+        if b[0] == 8 {
+            assert!(s.paired && !s.halted && b.len() >= 24);
+            let key = <[u8; 16]>::try_from(&b[1..17]).unwrap();
+            assert!(s.entries.len() < 128 && active(s) < 16);
+            assert!(!s.entries.iter().any(|e| e.key == key), "duplicate create");
+            let job = Job::parse(&b[17..]).unwrap();
             let id = s.entries.len() as u8;
             s.entries.push(Entry {
                 owner: src,
                 key,
+                ticks: 0,
+                query: None,
                 job,
                 request: None,
                 last: [255; 2],
             });
-            schedule(id, &mut s.entries[id as usize]);
+            schedule(id, &mut s.entries[id as usize], true);
             return;
         }
         assert_eq!(
@@ -246,27 +297,20 @@ mod chain {
         let j = &mut e.job;
         if b[0] == 9 {
             assert_eq!(src, exec::program_id());
-            if j.phase != Queued || b[2..] != j.epoch.to_le_bytes() || now < j.due {
+            if s.halted || j.phase != Queued || b[2..] != j.epoch.to_le_bytes() || now < j.due {
                 return;
             }
-            let gas = exec::gas_available().saturating_sub(15 * G);
-            if gas < 6 * G {
-                j.phase = Unfunded
-            } else {
-                let op = j.graph[j.step as usize][0];
-                e.last = [op, 255];
-                let payload = if op >= 6 {
-                    vec![op, j.slot.unwrap(), j.delay]
-                } else {
-                    vec![op]
-                };
-                let m = msg::send_bytes_with_gas(s.target, payload, 5 * G, 0).unwrap();
-                exec::reply_deposit(m, gas).unwrap();
-                e.request = Some(m);
-                j.phase = Pending;
-                j.left -= 1;
-                j.due = now.saturating_add(32);
-            }
+            e.ticks = e.ticks.checked_sub(1).unwrap();
+            let op = j.graph[j.step as usize][0];
+            e.last = [op, 255];
+            let mut payload = vec![op, j.slot.unwrap_or(255), j.delay, id];
+            payload.extend(j.epoch.to_le_bytes());
+            let m = msg::send_bytes_with_gas(s.target, payload, 5 * G, 0).unwrap();
+            exec::reply_deposit(m, 10 * G + TICK * u64::from(e.ticks)).unwrap();
+            e.request = Some(m);
+            j.phase = Pending;
+            j.left -= 1;
+            j.due = now.saturating_add(32);
             publish(id, e);
             return;
         }
@@ -275,8 +319,16 @@ mod chain {
             publish(id, e);
             return;
         }
+        if b[0] == 11 {
+            assert!(j.phase == Unknown && e.request.is_some());
+            let m = msg::send_bytes_with_gas(s.target, [248, id], 5 * G, 0).unwrap();
+            exec::reply_deposit(m, 10 * G).unwrap();
+            e.query = Some(m);
+            return;
+        }
+        assert!(!s.halted || !matches!(b[0], 2 | 4));
         j.control(b[0], *b.get(2).unwrap_or(&0), now);
-        schedule(id, e)
+        schedule(id, e, true)
     }
     #[no_mangle]
     extern "C" fn handle_reply() {
@@ -285,21 +337,37 @@ mod chain {
             return;
         }
         let m = msg::reply_to().unwrap();
-        if let Some((id, e)) = s
-            .entries
-            .iter_mut()
-            .enumerate()
-            .find(|(_, e)| e.request == Some(m) && e.job.phase == Pending)
-        {
-            e.request = None;
-            let bytes = if msg::reply_code().unwrap().is_success() && msg::size() == 1 {
+        if let Some((id, e)) = s.entries.iter_mut().enumerate().find(|(_, e)| {
+            (e.request == Some(m) && e.job.phase == Pending)
+                || (e.query == Some(m) && e.job.phase == Unknown)
+        }) {
+            let reconcile = e.query == Some(m);
+            let ok = msg::reply_code().unwrap().is_success();
+            let answer = if reconcile {
+                e.query = None;
+                if !ok || msg::size() != 33 {
+                    return;
+                }
+                let b = msg::load_bytes().unwrap();
+                if b[0] > 2 || b[1..] != e.request.unwrap().into_bytes() {
+                    return;
+                }
+                e.job.phase = Pending;
+                vec![b[0]]
+            } else if ok && msg::size() == 1 {
                 msg::load_bytes().unwrap()
             } else {
                 vec![]
             };
-            e.last[1] = bytes.first().copied().unwrap_or(254);
-            e.job.settle(&bytes);
-            schedule(id as u8, e)
+            e.last[1] = answer.first().copied().unwrap_or(254);
+            e.job.settle(&answer);
+            if e.job.phase != Unknown {
+                e.request = None;
+            }
+            if (s.halted || reconcile) && e.job.phase == Queued {
+                e.job.phase = Paused;
+            }
+            schedule(id as u8, e, false)
         }
     }
 }

@@ -20,18 +20,18 @@ export function plan(stage, env) {
   const code = generateCodeHash(read("chronos"));
   const targetSalt = pin(env.TARGET_SALT, 20);
   const target = generateProgramId(targetCode, targetSalt);
+  const salt = pin(env.PROGRAM_SALT, 20);
+  const actor = generateProgramId(code, salt);
+  assert.notEqual(target, actor);
   if (stage === "probe")
     return {
       owner,
       actor: target,
       codeId: targetCode,
       salt: targetSalt,
-      payload: "0x",
+      payload: actor,
     };
   assert.equal(pin(env.TARGET), target, "Unexpected registry ID");
-  const salt = pin(env.PROGRAM_SALT, 20);
-  const actor = generateProgramId(code, salt);
-  assert.notEqual(target, actor);
   const base = { owner, target, targetCode, actor, codeId: code };
   if (stage === "chronos") return { ...base, salt, payload: target + "01" };
   assert.equal(pin(env.PROGRAM), actor, "Unexpected scheduler ID");
@@ -67,6 +67,21 @@ export async function prepare(api, stage, env) {
   let estimate, build;
   if (destination) {
     assert.equal(await api.program.codeId(actor), codeId);
+    if (stage === "pulse") {
+      const at = (await api.rpc.chain.getFinalizedHead()).toHex();
+      const reply = await api.message.calculateReply({
+        origin: owner,
+        destination: target,
+        payload: "0xf9",
+        value: 0,
+        gasLimit: 5_000_000_000n,
+        at,
+      });
+      assert(
+        reply.code.isSuccess && reply.payload.toHex() === "0x01",
+        "Registry binding unconfirmed at finalized head",
+      );
+    }
     estimate = await estimates.handle(owner, destination, payload, 0);
     build = (gasLimit) =>
       api.message.send({
@@ -105,7 +120,14 @@ export async function prepare(api, stage, env) {
     };
   }
   const min = estimate.min_limit.toBigInt();
-  const margin = (min * 12n + 9n) / 10n;
+  const padded = (min * 12n + 9n) / 10n;
+  const floor =
+    stage === "pulse"
+      ? 42_000_000_000n
+      : stage === "bind"
+        ? 12_000_000_000n
+        : 0n;
+  const margin = padded > floor ? padded : floor;
   assert(min > 0n);
   if (!env.GAS)
     return {

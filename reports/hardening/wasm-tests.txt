@@ -1,0 +1,46 @@
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test bounded ... ok
+test exhausted ... ok
+test edges ... ok
+test replay_policy ... ok
+test timeout ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test reject_wrong_pair ... ok
+test cancel_stale ... ok
+block 15 phase 0 block gas 2203108171
+test gas_recovery ... ok
+test malformed_init ... ok
+test authorization_and_limits ... ok
+test budget_halts_recurrence ... ok
+slot 0 effects verified [2, 3]
+block 20 phase 2 block gas 5846200809
+block 20 phase 0 block gas 5846200809
+test ballot_no_quorum ... ok
+recipe 0 final Some(3) total block gas 13171692114
+test superseded_generation ... ok
+test circuit_breaker ... ok
+test ballot_majority_and_replay ... ok
+block 25 phase 2 block gas 4931927442
+block 25 phase 3 block gas 4931927442
+test delayed ... ok
+test access_and_dedup ... ok
+recipe 1 final Some(3) total block gas 7240717855
+test reconcile_no_redispatch ... ok
+slot 1 effects verified [2, 3]
+test owner_quota ... ok
+recipe 2 final Some(3) total block gas 25090836007
+slot 3 effects verified [2, 0, 2, 0, 2, 3]
+recipe 3 final Some(3) total block gas 13192049884
+slot 4 effects verified [2, 3]
+test finite_refill ... ok
+recipe 4 final Some(3) total block gas 12593084587
+slot 5 effects verified [2, 3]
+recipe 5 final Some(4) total block gas 17979600882
+recipe 6 final Some(5) total block gas 6787246620
+slot 6 effects verified [2, 0, 2, 3]
+test domain_effects ... ok
+recipe 7 final Some(3) total block gas 46316374160
+test recipes ... ok
+test concurrent_capacity_and_tombstones ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.64s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -206,6 +206,7 @@ export function preview(p: Plan) {
     maintenance = 0;
   const rows = [];
   for (let left = p.budget; left > 0; left--) {
+    if (rows.length === 10) return { rows, state: "Unfunded" };
     time += retry ? 2 ** retry : p.delay;
     const [op, t, f] = p.steps[index];
     if (op === 3) count++;
@@ -377,3 +378,9 @@ export function attachRequest(payload: string, key: string) {
     throw Error("Invalid create payload or request ID");
   return "0x08" + key + payload.slice(2);
 }
+
+export const emergencyPause = (halt: boolean) =>
+  Uint8Array.of(240, halt ? 1 : 0);
+export const capacityQuery = () => Uint8Array.of(241, 0);
+export const bindingQuery = () => Uint8Array.of(249);
+export const reconcile = (job: number) => Uint8Array.of(11, range(job, 0, 127));

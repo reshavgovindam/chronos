@@ -1,5 +1,9 @@
 import {
   bindScheduler,
+  emergencyPause,
+  capacityQuery,
+  bindingQuery,
+  reconcile,
   targetCommand,
   keyedCreate,
   templates,
@@ -19,6 +23,19 @@ function plan() {
   return templates[Number(arg)]?.plan;
 }
 switch (op) {
+  case "halt":
+  case "unhalt":
+    console.log(hex(emergencyPause(op === "halt")));
+    break;
+  case "capacity":
+    console.log(hex(capacityQuery()));
+    break;
+  case "bound":
+    console.log(hex(bindingQuery()));
+    break;
+  case "reconcile":
+    console.log(hex(reconcile(+arg)));
+    break;
   case "bind":
     console.log(hex(bindScheduler(arg)));
     break;
@@ -55,6 +72,6 @@ switch (op) {
     break;
   default:
     throw Error(
-      "list | encode/preview TEMPLATE_ID_OR_FILE.json | control ACTION JOB [DELAY] | events URL [JOB]",
+      "list | halt | unhalt | bound | capacity | reconcile JOB | encode/preview TEMPLATE_ID_OR_FILE.json | control ACTION JOB [DELAY] | events URL [JOB]",
     );
 }

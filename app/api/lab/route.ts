@@ -13,6 +13,7 @@ export async function POST(req: Request) {
     !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(
       req.headers.get("origin") || "",
     ) ||
+    new URL(req.headers.get("origin")!).host !== req.headers.get("host") ||
     req.headers.get("content-type") !== "application/json"
   )
     return new Response("Loopback browser only", { status: 403 });
@@ -29,7 +30,7 @@ export async function POST(req: Request) {
       lines.some(
         (x) =>
           typeof x !== "string" ||
-          !/^([1-9]\d{0,2})(:(?:08|0[1-7]|fb|fc)(?:[0-9a-f]{2}){1,46})?$/.test(
+          !/^([1-9]\d{0,2})(:(?:08|0[1-7]|0b|f0|fb|fc)(?:[0-9a-f]{2}){1,46})?$/.test(
             x,
           ) ||
           Number(x.split(":")[0]) > 750,
@@ -42,7 +43,11 @@ export async function POST(req: Request) {
     const { stdout } = await execute(
       process.cwd() + "/target/debug/examples/lab",
       lines,
-      { timeout: 30000, maxBuffer: 1048576 },
+      {
+        env: { NODE_ENV: "production", LANG: "C", RUST_BACKTRACE: "0" },
+        timeout: 30000,
+        maxBuffer: 1048576,
+      },
     );
     const events = [],
       failures = [],

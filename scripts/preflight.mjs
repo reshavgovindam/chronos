@@ -15,14 +15,11 @@ for (const name of ["chronos", "probe"]) {
   console.log(name, "code ID", ids[name]);
   const module = new WebAssembly.Module(bytes);
   const imports = WebAssembly.Module.imports(module);
+  assert(!imports.some((i) => i.name === "gr_gas_available"));
   const exported = WebAssembly.Module.exports(module).map((e) => e.name);
   assert(imports.every((item) => item.module === "env"));
   assert(imports.some((item) => item.kind === "memory"));
-  for (const n of [
-    "init",
-    "handle",
-    ...(name === "chronos" ? ["handle_reply"] : []),
-  ])
+  for (const n of ["init", "handle", "handle_reply"])
     assert(exported.includes(n));
   if (name === "chronos")
     for (const n of [

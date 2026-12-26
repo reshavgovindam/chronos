@@ -214,3 +214,23 @@ it("requires a complete ordered single pulse and rejects early or duplicated exe
     verifyPulse([rows[0], { ...rows[1], block: 104 }, rows[2]], 0),
   ).toThrow();
 });
+import { emergencyPause, capacityQuery, bindingQuery, reconcile } from "../sdk";
+it("gates recovery and bounded refill", () => {
+  expect(hex(emergencyPause(true))).toBe("0xf001");
+  expect(hex(emergencyPause(false))).toBe("0xf000");
+  expect(hex(capacityQuery())).toBe("0xf100");
+  expect(hex(bindingQuery())).toBe("0xf9");
+  expect(hex(reconcile(127))).toBe("0x0b7f");
+  expect(() => reconcile(128)).toThrow();
+  expect(
+    preview({
+      delay: 2,
+      runs: 6,
+      budget: 12,
+      steps: [
+        [0, 1, 255],
+        [3, 255, 255],
+      ],
+    }).state,
+  ).toBe("Unfunded");
+});

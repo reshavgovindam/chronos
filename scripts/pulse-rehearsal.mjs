@@ -8,7 +8,9 @@ const command = hex(
   keyedCreate(templates[1].plan, new Uint8Array(16).fill(17)),
 ).slice(2);
 const rows = [];
-for (const billions of [38, 40, 41, 42, 43, 44, 45, 50, 60, 75, 100, 300]) {
+for (const billions of [
+  20, 34, 36, 38, 40, 41, 42, 43, 44, 45, 50, 60, 75, 100, 300,
+]) {
   const text = execFileSync(
     "./target/debug/examples/lab",
     [billions + ":" + command, "15"],
@@ -27,13 +29,13 @@ for (const billions of [38, 40, 41, 42, 43, 44, 45, 50, 60, 75, 100, 300]) {
     (e) => decode(Buffer.from(e.raw.slice(2), "hex")).phase,
   );
   if (phases.at(-1) === "Done") verifyPulse(events, 0);
-  if (billions >= 45) assert.equal(phases.at(-1), "Done");
-  if (billions <= 40) assert.equal(phases.at(-1), "Unfunded");
+  if (billions >= 42) assert.equal(phases.at(-1), "Done");
+  if (billions <= 20) assert.equal(phases.at(-1), "Unfunded");
   rows.push({
     billions,
     spent,
     phases,
-    events: billions === 60 ? events : undefined,
+    events: billions === 42 ? events : undefined,
   });
 }
 console.log(JSON.stringify(rows, null, 2));

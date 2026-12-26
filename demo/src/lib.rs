@@ -1,7 +1,7 @@
 #![no_std]
 #[cfg(target_arch = "wasm32")]
 mod probe {
-    use gstd::{exec, msg, prelude::*, ActorId};
+    use gstd::{exec, msg, prelude::*, ActorId, MessageId};
     #[derive(Default)]
     struct Record {
         member_until: u32,
@@ -74,7 +74,10 @@ mod probe {
     }
     struct Registry {
         admin: ActorId,
-        scheduler: Option<ActorId>,
+        expected: ActorId,
+        challenge: Option<MessageId>,
+        bound: bool,
+        journal: Vec<Option<(u32, MessageId, u8)>>,
         records: Vec<Record>,
         count: u32,
     }
@@ -82,10 +85,16 @@ mod probe {
     #[no_mangle]
     extern "C" fn init() {
         assert_eq!(msg::value(), 0);
+        assert_eq!(msg::size(), 32);
+        let expected = ActorId::from(<[u8; 32]>::try_from(msg::load_bytes().unwrap()).unwrap());
+        assert!(!expected.is_zero() && expected != msg::source() && expected != exec::program_id());
         unsafe {
             STORE = Some(Registry {
                 admin: msg::source(),
-                scheduler: None,
+                expected,
+                challenge: None,
+                bound: false,
+                journal: vec![None; 128],
                 records: (0..32).map(|_| Record::default()).collect(),
                 count: 0,
             })
@@ -98,20 +107,21 @@ mod probe {
         let src = msg::source();
         let now = exec::block_height();
         let answer = match msg::load_bytes().unwrap().as_slice() {
-            [0] => 1,
-            [1] => 0,
-            [2] => 2,
-            [3] => {
-                state.count = state.count.saturating_add(1);
-                1
-            }
-            [4] => (state.count % 2 == 0) as u8,
             [253, id @ ..] => {
-                assert!(src == state.admin && state.scheduler.is_none());
-                let actor = ActorId::from(<[u8; 32]>::try_from(id).unwrap());
-                assert!(!actor.is_zero() && actor != exec::program_id());
-                state.scheduler = Some(actor);
-                1
+                assert!(src == state.admin && !state.bound && id == state.expected.into_bytes());
+                let challenge = [vec![250], state.admin.into_bytes().to_vec()].concat();
+                let m =
+                    msg::send_bytes_with_gas(state.expected, challenge, 4_000_000_000, 0).unwrap();
+                exec::reply_deposit(m, 4_000_000_000).unwrap();
+                state.challenge = Some(m);
+                2 // pending. Confirm via 249.
+            }
+            [249] => state.bound as u8,
+            [248, id] => {
+                assert!(state.bound && src == state.expected);
+                let (_, m, result) = state.journal[*id as usize].unwrap();
+                msg::reply_bytes([vec![result], m.into_bytes().to_vec()].concat(), 0).unwrap();
+                return;
             }
             [252, slot] => {
                 msg::reply_bytes(state.records[*slot as usize].inspect(now), 0).unwrap();
@@ -129,12 +139,42 @@ mod probe {
                 r.yes += *vote;
                 1
             }
-            [op @ 6..=17, slot, delay] => {
-                assert!(state.scheduler == Some(src) && *delay > 0);
-                state.records[*slot as usize].apply(*op, *delay, now)
+            [op @ 0..=17, slot, delay, id, tail @ ..] => {
+                assert!(state.bound && src == state.expected && *delay > 0);
+                let epoch = u32::from_le_bytes(tail.try_into().unwrap());
+                let last = &mut state.journal[*id as usize];
+                assert!(epoch > last.map_or(0, |x| x.0));
+                let result = match op {
+                    0 => 1,
+                    1 | 5 => 0,
+                    2 => 2,
+                    3 => {
+                        state.count = state.count.checked_add(1).unwrap();
+                        1
+                    }
+                    4 => (state.count % 2 == 0) as u8,
+                    _ => state.records[*slot as usize].apply(*op, *delay, now),
+                };
+                *last = Some((epoch, msg::id(), result));
+                // Fault fixture 5 has a known no-effect outcome and malformed wire reply.
+                if *op == 5 {
+                    99
+                } else {
+                    result
+                }
             }
-            _ => 99,
+            _ => panic!("invalid command"),
         };
         msg::reply_bytes([answer], 0).unwrap();
+    }
+    #[no_mangle]
+    extern "C" fn handle_reply() {
+        let state = unsafe { (*core::ptr::addr_of_mut!(STORE)).as_mut().unwrap() };
+        if msg::source() == state.expected && state.challenge == Some(msg::reply_to().unwrap()) {
+            state.challenge = None;
+            state.bound = msg::reply_code().unwrap().is_success()
+                && msg::size() == 1
+                && msg::load_bytes().unwrap() == [1];
+        }
     }
 }
