@@ -38,7 +38,7 @@ test("read-only extension account selection, revocation and disconnect", async (
   await page.addInitScript(() => {
     const accounts = ["11", "22"].map((x, i) => ({
       address: "0x" + x.repeat(32),
-      name: "Example " + i,
+      name: "ExtendedWalletName".repeat(12) + i,
     }));
     const fail = () => {
       document.body.dataset.signature = "unexpected";
@@ -66,10 +66,37 @@ test("read-only extension account selection, revocation and disconnect", async (
     });
   });
   await page.goto("/#scheduler");
-  await page.getByRole("button", { name: /Connect wallet/ }).click();
+  await page.locator(".vara-toggle").click();
+  await page.locator("#vara-panel .primary").click();
   const select = page.getByLabel("Vara account");
   await select.selectOption({ index: 1 });
   const first = await select.inputValue();
+  const panel = page.locator("#vara-panel");
+  await panel.locator("summary").click();
+  for (const width of [1440, 1181, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 680 });
+    expect(
+      await page.evaluate(() =>
+        [
+          document.documentElement,
+          ...document.querySelectorAll(
+            "header, #vara-panel, #vara-panel label, .vara-toggle",
+          ),
+        ].every(
+          (el) =>
+            el.scrollWidth <= el.clientWidth &&
+            el.getBoundingClientRect().right <= innerWidth,
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      await select.evaluate((el) => el.getBoundingClientRect().width),
+    ).toBeGreaterThan(200);
+  }
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await page.locator(".vara-toggle").click();
+  await panel.locator("summary").click();
   await page.evaluate(() => window.dispatchEvent(new Event("switchFixture")));
   await expect(select).not.toHaveValue(first);
   await expect(page.getByText(/Authorize in wallet/)).toHaveCount(0);

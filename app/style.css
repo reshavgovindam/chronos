@@ -626,3 +626,117 @@ output:not(:empty) {
     max-width: 100%;
   }
 }
+
+.vara {
+  position: relative;
+  min-width: 0;
+  z-index: 50;
+  font-size: 13px;
+}
+.vara-toggle {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border: var(--hair);
+  text-align: left;
+  white-space: nowrap;
+}
+.vara-toggle:hover,
+.vara-toggle[aria-expanded="true"] {
+  background: var(--wine);
+  color: var(--paper);
+}
+.vara-head,
+.vara-id {
+  display: grid;
+  min-width: 0;
+}
+.vara-head {
+  padding-right: 12px;
+  border-right: var(--hair);
+  font-size: 11px;
+}
+.vara-toggle[aria-expanded="false"] b,
+#vara-panel b,
+#vara-panel a {
+  color: var(--blue);
+}
+.vara-toggle span > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vara-id {
+  max-width: 10rem;
+}
+#vara-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(22rem, 91vw);
+  max-height: calc(100dvh - 96px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  border: var(--hair);
+  border-top: 3px solid var(--blue);
+  box-shadow: 0 12px 32px #530e2121;
+  padding: clamp(12px, 4vw, 20px);
+  overflow-wrap: anywhere;
+}
+#vara-panel .vara-row,
+#vara-panel label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#vara-panel label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  white-space: nowrap;
+}
+#vara-panel select {
+  min-width: 0;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+#vara-panel button,
+#vara-panel select {
+  padding: 9px;
+  border: var(--hair);
+}
+#vara-panel details {
+  border-top: var(--hair);
+  margin: 14px 0;
+  padding-top: 12px;
+}
+.vara-address {
+  user-select: all;
+}
+@media (min-width: 1081px) and (max-width: 1180px), (max-width: 600px) {
+  .vara-head {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .vara {
+    max-width: calc(100% - 150px);
+  }
+  .vara-toggle {
+    padding: 6px;
+    gap: 4px;
+    font-size: 12px;
+    min-height: 40px;
+  }
+}
+.vara-toggle:hover[aria-expanded="false"] b {
+  color: var(--paper);
+}
+.vara-toggle:hover,
+.vara-toggle[aria-expanded="true"] {
+  transition: none;
+}

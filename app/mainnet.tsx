@@ -141,77 +141,160 @@ export function Mainnet() {
     };
   }, [address, tick]);
   const current = head?.address === address ? head : undefined;
+  const [open, setOpen] = useState(false);
+  const [copy, setCopy] = useState("");
+  const root = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => setCopy(""), [address, open]);
+  useEffect(() => {
+    if (!open) return;
+    function outside(e: Event) {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  const short = (value: string) => value.slice(0, 6) + "…" + value.slice(-5);
+  const block = current
+    ? "#" + current.height.toLocaleString("en-US")
+    : error
+      ? "Offline"
+      : "Checking…";
   return (
-    <section
-      aria-label="Vara Mainnet"
-      style={{
-        borderBottom: "var(--hair)",
-        padding: "0.7rem 0",
-        overflowWrap: "anywhere",
-      }}
-    >
-      <div className="tools">
-        <strong>Vara Mainnet · read only</strong>
-        <span role="status">
+    <div className="vara" ref={root} role="region" aria-label="Vara Mainnet">
+      <button
+        className="vara-toggle"
+        ref={toggle}
+        aria-expanded={open}
+        aria-controls="vara-panel"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="vara-head">
+          <b>Vara · Read only</b>
+          <span>
+            {current ? "Finalized " : ""}
+            {block}
+          </span>
+        </span>
+        <span className="vara-id">
+          <b>
+            {address
+              ? short(address)
+              : accounts.length
+                ? "Choose account"
+                : "Connect wallet"}
+          </b>
+          {address && (
+            <span>
+              {current?.balance ?? (error ? "Unavailable" : "Loading…")}
+            </span>
+          )}
+        </span>
+        <span aria-hidden="true">{open ? "▴" : "▾"}</span>
+      </button>
+      <div id="vara-panel" hidden={!open}>
+        <div className="vara-row">
+          <strong>Vara Mainnet</strong>
+          <b>Read only</b>
+        </div>
+        <div className="vara-row" role="status">
           {current
-            ? "Verified · finalized #" + current.height.toLocaleString("en-US")
+            ? "Verified · finalized " + block
             : error
               ? "Live data unavailable"
               : "Verifying network…"}
-        </span>
-        {error && (
-          <button onClick={() => refresh((x) => x + 1)}>Retry network</button>
-        )}
+          {error && (
+            <button onClick={() => refresh((x) => x + 1)}>Retry</button>
+          )}
+        </div>
         {accounts.length ? (
           <>
             <label>
-              Account{" "}
+              Account
               <select
                 aria-label="Vara account"
                 value={address}
-                style={{ maxWidth: "min(68vw,24rem)" }}
                 onChange={(e) => select(e.target.value)}
               >
                 <option value="">Choose account</option>
                 {accounts.map((a) => (
                   <option key={a.address} value={a.address}>
-                    {a.meta.name || a.meta.source} · {a.address}
+                    {(a.meta.name || a.meta.source).slice(0, 16)} ·{" "}
+                    {short(a.address)}
                   </option>
                 ))}
               </select>
             </label>
-            <button onClick={disconnect}>Disconnect</button>
+            {address && (
+              <>
+                <strong>
+                  Transferable ·{" "}
+                  {current?.balance ?? (error ? "Unavailable" : "Loading…")}
+                </strong>
+                <div>Before fees, keeping the account alive</div>
+                <p className="vara-address">{address}</p>
+              </>
+            )}
+            <div className="vara-row">
+              {address && (
+                <button
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(address);
+                      setCopy("Copied");
+                    } catch {
+                      setCopy("Select the address above to copy manually.");
+                    }
+                  }}
+                >
+                  Copy address
+                </button>
+              )}
+              <button onClick={disconnect}>Disconnect</button>
+            </div>
+            {copy && <div role="status">{copy}</div>}
           </>
         ) : (
-          <button onClick={busy ? disconnect : connect}>
-            {busy ? "Cancel connection" : "Connect wallet ↗"}
-          </button>
+          <>
+            <p>
+              Share a public address to view your balance. No signatures or
+              transactions.
+            </p>
+            <button className="primary" onClick={busy ? disconnect : connect}>
+              {busy ? "Cancel connection" : "Connect wallet ↗"}
+            </button>
+          </>
         )}
-      </div>
-      {note && <p role="status">{note}</p>}
-      {address && (
-        <p>
-          {address}
-          <br />
-          <strong>Transferable · {current?.balance ?? "Unavailable"}</strong> ·
-          keeps account alive, before fees
-        </p>
-      )}
-      <details>
-        <summary>Network details &amp; privacy</summary>
-        <p>
-          Only network data and the selected account balance are live. Your
-          public address is queried directly through {networks.mainnet.url}. No
-          signatures or transactions. Disconnect clears the selection.
-        </p>
-        <p>Expected genesis · {networks.mainnet.genesis}</p>
-        {current && (
+        {note && <p role="status">{note}</p>}
+        <details>
+          <summary>Network details &amp; privacy</summary>
           <p>
-            Runtime {current.version} · {new Date(current.time).toISOString()} ·
-            finalized hash {current.hash}
+            Only network data and the selected account balance are live. Your
+            public address is queried directly through {networks.mainnet.url}.
+            Disconnect clears the selection.
           </p>
-        )}
-      </details>
-    </section>
+          <p>Expected genesis · {networks.mainnet.genesis}</p>
+          {current && (
+            <p>
+              Runtime {current.version} · {new Date(current.time).toISOString()}{" "}
+              · finalized hash {current.hash}
+            </p>
+          )}
+        </details>
+        <a href="https://github.com/reshavgovindam/chronos">Demo · Source ↗</a>
+      </div>
+    </div>
   );
 }

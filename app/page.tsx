@@ -127,9 +127,7 @@ export default function Studio() {
           ))}
         </nav>
         {showcase ? (
-          <a href="https://github.com/reshavgovindam/chronos">
-            Demo · Source ↗
-          </a>
+          <Mainnet />
         ) : (
           <button
             onClick={() =>
@@ -159,7 +157,6 @@ export default function Studio() {
           are disabled. Observatory and Archive show a recorded local Wasm run.
         </output>
       )}
-      {showcase && <Mainnet />}
       <output role="status">{status}</output>
       {accounts.length > 0 && (
         <div className="tools">
