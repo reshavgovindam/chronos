@@ -1,0 +1,11 @@
+postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)
+waiting for server to start.... done
+server started
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+PASS 148 0x5b489b4e31edd6409ae97d1de7f6349cf4d35e64bf78d47ea9bf7717cfbc19bf 9 matching finalized receipts
+PASS 202 0x9aaff26415999b90e44aee817e83a172298a4d5b281c0dd1f7eeefe02ba625ea 33 matching finalized receipts
+PASS 202 0x9aaff26415999b90e44aee817e83a172298a4d5b281c0dd1f7eeefe02ba625ea 33 matching finalized receipts
+waiting for server to shut down.... done
+server stopped

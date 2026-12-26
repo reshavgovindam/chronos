@@ -14,6 +14,11 @@ if (
   +START < 1
 )
   throw Error("Configure RPC PROGRAM DATABASE_URL START");
+const stop = process.env.CHRONOS_STOP_HEIGHT
+  ? Number(process.env.CHRONOS_STOP_HEIGHT)
+  : undefined;
+if (stop !== undefined && (!Number.isSafeInteger(stop) || stop < +START))
+  throw Error("Invalid stop height");
 const api = await GearApi.create({ providerAddress: RPC });
 if (api.genesisHash.toHex() !== GENESIS) throw Error("Genesis mismatch");
 const db = new pg.Client({ connectionString: DATABASE_URL });
@@ -44,6 +49,7 @@ while (true) {
       throw Error("Stored cursor does not match finalized archive");
     first = false;
   }
+  if (stop !== undefined && cursor.height >= stop) break;
   const h = cursor.height + 1;
   if (h > head.number.toNumber()) {
     await wait(3000);
@@ -78,3 +84,6 @@ while (true) {
     batch,
   );
 }
+
+await db.end();
+await api.disconnect();

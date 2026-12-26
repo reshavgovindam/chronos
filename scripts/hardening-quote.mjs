@@ -11,6 +11,7 @@ const endpoint = "wss://rpc.vara.network",
 const local = JSON.parse(
   readFileSync("reports/hardening/estimator.json"),
 ).results;
+const commissioning = process.argv.includes("--commission");
 const api = await GearApi.create({ providerAddress: endpoint });
 const origin = "0x" + "11".repeat(32);
 const out = {
@@ -88,7 +89,9 @@ try {
     out.artifacts.push(entry);
     assert(!exists);
     entry.localGas = local[name === "probe" ? "registry" : "scheduler"];
-    const limit = BigInt(entry.localGas.min_limit) * 2n;
+    const limit = commissioning
+      ? 2000000000n
+      : BigInt(entry.localGas.min_limit) * 2n;
     const tx = exists
       ? api.tx.gear.createProgram(id, salt, payload, limit, 0, true)
       : api.tx.gear.uploadProgram(
@@ -102,7 +105,12 @@ try {
     await fee(name, tx, limit);
   }
   for (const [label, to, payload, gas] of [
-    ["bind", target, "0xfd" + program.slice(2), 12000000000n],
+    [
+      "bind",
+      target,
+      "0xfd" + program.slice(2),
+      commissioning ? 15000000000n : 12000000000n,
+    ],
     [
       "pulse",
       program,

@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const load = (name) =>
   JSON.parse(readFileSync("reports/hardening/" + name + ".json"));
-const chain = load("mainnet"),
+const commission = process.argv.includes("--commission");
+const chain = commission
+    ? JSON.parse(readFileSync("reports/commission/mainnet.json"))
+    : load("mainnet"),
   local = load("estimator"),
   sweep = load("pulse");
 const ed = BigInt(chain.ed),
@@ -25,6 +28,18 @@ const rows = chain.quotes.filter((q) =>
 );
 assert.equal(new Set(rows.map((r) => r.label)).size, 4);
 assert.equal(rows.length, 4);
+if (commission) {
+  const { transactions } = JSON.parse(
+    readFileSync("reports/commission/finalized.json"),
+  );
+  for (const q of rows) {
+    const t = transactions.find((t) => t.stage === q.label);
+    assert.equal(q.limit, t.gas);
+    assert(
+      t.reply.code.success && BigInt(q.limit) * 5n >= 6n * BigInt(t.minimum),
+    );
+  }
+}
 const pulse = rows.find((r) => r.label === "pulse");
 assert(
   BigInt(pulse.limit) * 5n >= 6n * BigInt(local.results.pulseAdapter.min_limit),

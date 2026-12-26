@@ -1,0 +1,425 @@
+{
+  "localOnly": true,
+  "baseUnitsPerToken": "1000000000000",
+  "ownerBalanceDecrease": "15543289040200",
+  "checkpoints": [
+    {
+      "block": 125,
+      "at": "0x027ed14b8e511d68313973c16f66113fa793f15d568eb8906be2311fbe62f1d5",
+      "owner": {
+        "free": "1000000000000000000000",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "0",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "scheduler": {
+        "free": "0",
+        "reserved": "0",
+        "frozen": "0"
+      }
+    },
+    {
+      "block": 126,
+      "at": "0x49a6b18544dc947ff5aac83c0fa6518756bac2858210cb72f0db60d550611afd",
+      "owner": {
+        "free": "999999996960595056000",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "0",
+        "reserved": "0",
+        "frozen": "0"
+      }
+    },
+    {
+      "block": 130,
+      "at": "0xdd1d7625a8460b3609fa4511068522b855dcc2805c002f4d650b8eb951944b1f",
+      "owner": {
+        "free": "999999993867261623600",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 133,
+      "at": "0x020c65460f8a8ba8f35ef495e7d1d7eef63342cbf6ee7b7a8b2d2446812f5e45",
+      "owner": {
+        "free": "999999993495940101100",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 137,
+      "at": "0x13429356c4aa97782ea33b5b26e4d8e73951779e5e3bdeb905fe67eeff37fae6",
+      "owner": {
+        "free": "999999990266812127700",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 141,
+      "at": "0x1729277346720673e9eff427e8a77992b0e1c0071f8024da0ea00f85fd95619b",
+      "owner": {
+        "free": "999999981836293690900",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 144,
+      "at": "0xa336663ecc1368b9b5c61b1d0b03bad430017685a2c3a24d43a27024b3713a9d",
+      "owner": {
+        "free": "999999983244020398400",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 148,
+      "at": "0x5b489b4e31edd6409ae97d1de7f6349cf4d35e64bf78d47ea9bf7717cfbc19bf",
+      "owner": {
+        "free": "999999985171655760800",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 152,
+      "at": "0x81ef121e4f2701a96a9661de81a5a0edee9ceebf41f4c7d0f3608ffa0e24b4b9",
+      "owner": {
+        "free": "999999987712301066500",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 156,
+      "at": "0xb124505d71bef38ba9e1e56a45ccfb9094798d5d24d02649ce67c47c39fead73",
+      "owner": {
+        "free": "999999987501705867700",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 160,
+      "at": "0x386623705f6f895e86f57ed67f9a9c622cf90df859e2f220a4d993b2e36fce49",
+      "owner": {
+        "free": "999999984271266088500",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 164,
+      "at": "0x32dfd475fe5df88c93ec58cd0adae29446ed3dfb12881d5c90a1623ef23959c6",
+      "owner": {
+        "free": "999999981040737801100",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 168,
+      "at": "0x634f9e889c002972d4f950f55be964014dd0273cb8795eb4852cf51554b7117b",
+      "owner": {
+        "free": "999999983581366283400",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 172,
+      "at": "0xf1b3abaf9ec1f197d7522595b7f17c0d9698c86351f9025a9ec54869eb2e3f16",
+      "owner": {
+        "free": "999999980349995112200",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 176,
+      "at": "0x28ce17e4ab5bf7906cfdaabf334a457ce1b5f1a1a89d79bfd8c4ee09df13ff5a",
+      "owner": {
+        "free": "999999985287970077900",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 179,
+      "at": "0xc36a84dc0784877738c3bdbceabf20169e7bed5b555bc3ac198def9bea0554fd",
+      "owner": {
+        "free": "999999985099732552400",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 188,
+      "at": "0xa1859246ee531775c850943187a4751cd3cd5b29d57274aa51ac1d1adf2600e4",
+      "owner": {
+        "free": "999999984414632894600",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 192,
+      "at": "0xf5443658767a97a1067697cb8b375e39a6919819bde005d327892013e12db2ea",
+      "owner": {
+        "free": "999999978529244655800",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 196,
+      "at": "0x4da6e03327f5643de9ec4706966c090306eb8e50d9fd4315a0ba15cbe001c10b",
+      "owner": {
+        "free": "999999982611844564800",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 200,
+      "at": "0x982033448e796414010bbe48018dccb2e5a5eb781b7c91fd369f40f537b6d6f1",
+      "owner": {
+        "free": "999999981926677010800",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 202,
+      "at": "0x9aaff26415999b90e44aee817e83a172298a4d5b281c0dd1f7eeefe02ba625ea",
+      "owner": {
+        "free": "999999984456710959800",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    },
+    {
+      "block": 225,
+      "at": "0x1e6ea181d9fcc5db04210363930a3855436f51772575a7138b94860b0a410989",
+      "owner": {
+        "free": "999999984456710959800",
+        "reserved": "0",
+        "frozen": "0"
+      },
+      "registry": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      },
+      "scheduler": {
+        "free": "1000000000000",
+        "reserved": "0",
+        "frozen": "1000000000000"
+      }
+    }
+  ]
+}
