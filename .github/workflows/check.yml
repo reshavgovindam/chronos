@@ -16,8 +16,10 @@ jobs:
           node-version: 22.24.0
       - run: rustup toolchain install 1.100.1 --target wasm32v1-none && rustup override set 1.100.1
       - run: bash scripts/contracts.sh
+      - run: bash scripts/rc.sh
+      - run: sha256sum -c reports/commission/SHA256SUMS
       # Offline release tests use fixture identities and no RPC.
-      - run: npm ci --ignore-scripts && node scripts/preflight.mjs && node --experimental-strip-types tests/release.mjs && npm test && npm run build
+      - run: npm ci --ignore-scripts && node scripts/preflight.mjs && node --experimental-strip-types tests/release.mjs && node --experimental-strip-types scripts/commission-check.mjs && npm test && npm run build
       - run: sudo apt-get update && sudo apt-get install -y postgresql-16
       - run: bash scripts/drill.sh
       - run: npx playwright install --with-deps chromium && npm run browser

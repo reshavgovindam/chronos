@@ -58,85 +58,105 @@ await db.query(
 );
 let first = true;
 let lastHealth = 0;
+let backoff = 1000;
 while (true) {
-  const finalHash = await api.rpc.chain.getFinalizedHead();
-  const head = await api.rpc.chain.getHeader(finalHash);
-  progress = Date.now();
-  if (head.hash.toHex() !== finalHash.toHex() || api.specVersion !== runtime)
-    throw Error("Network changed");
-  if (progress - lastHealth >= 5000) {
-    await identity(api, mode);
-    if (
-      (await api.rpc.chain.getBlockHash(head.number.toNumber())).toHex() !==
-      finalHash.toHex()
-    )
-      throw Error("Finalized fork");
-    if (
-      Math.abs(
-        Date.now() - (await api.query.timestamp.now.at(finalHash)).toNumber(),
-      ) > 120000
-    )
-      throw Error("Stale finality");
-    const written = await db.query(
-      "insert into index_health values(true,$1,$2,now(),now()) on conflict(singleton) do update set observed=now(), advanced=case when index_health.finalized < excluded.finalized then now() else index_health.advanced end, finalized=excluded.finalized where index_health.network=excluded.network and index_health.finalized<=excluded.finalized",
-      [network, head.number.toNumber()],
-    );
-    if (written.rowCount !== 1)
-      throw Error("Monitor network or height mismatch");
-    lastHealth = progress;
-  }
-  const {
-    rows: [cursor],
-  } = await db.query("select * from cursor_state");
-  if (cursor.network !== network) throw Error("Wrong projection");
-  if (cursor.height > head.number.toNumber())
-    throw Error("Archive behind cursor");
-  if (first) {
-    if (
-      cursor.height < +START - 1 ||
-      cursor.height > head.number.toNumber() ||
-      (cursor.hash === null
-        ? cursor.height !== +START - 1
-        : cursor.hash !==
-          (await api.rpc.chain.getBlockHash(cursor.height)).toHex())
-    )
-      throw Error("Stored cursor does not match finalized archive");
-    first = false;
-  }
-  if (stop !== undefined && cursor.height >= stop) break;
-  const h = cursor.height + 1;
-  if (h > head.number.toNumber()) {
-    await wait(3000);
-    continue;
-  }
-  const hash = await api.rpc.chain.getBlockHash(h);
-  const header = await api.rpc.chain.getHeader(hash);
-  if (header.number.toNumber() !== h || header.hash.toHex() !== hash.toHex())
-    throw Error("Header mismatch");
-  const records = await (await api.at(hash)).query.system.events();
-  const batch = [];
-  for (const [i, { event }] of Array.from(records).entries()) {
-    if (event.section !== "gear" || event.method !== "UserMessageSent")
+  try {
+    const finalHash = await api.rpc.chain.getFinalizedHead();
+    const head = await api.rpc.chain.getHeader(finalHash);
+
+    if (head.hash.toHex() !== finalHash.toHex() || api.specVersion !== runtime)
+      throw Error("Network changed");
+    progress = Date.now();
+    backoff = 1000;
+    if (progress - lastHealth >= 5000) {
+      await identity(api, mode);
+      if (
+        (await api.rpc.chain.getBlockHash(head.number.toNumber())).toHex() !==
+        finalHash.toHex()
+      )
+        throw Error("Finalized fork");
+      if (
+        Math.abs(
+          Date.now() - (await api.query.timestamp.now.at(finalHash)).toNumber(),
+        ) > 120000
+      )
+        throw Error("Stale finality");
+      const written = await db.query(
+        "insert into index_health values(true,$1,$2,now(),now()) on conflict(singleton) do update set observed=now(), advanced=case when index_health.finalized < excluded.finalized then now() else index_health.advanced end, finalized=excluded.finalized where index_health.network=excluded.network and index_health.finalized<=excluded.finalized",
+        [network, head.number.toNumber()],
+      );
+      if (written.rowCount !== 1)
+        throw Error("Monitor network or height mismatch");
+      lastHealth = progress;
+    }
+    const {
+      rows: [cursor],
+    } = await db.query("select * from cursor_state");
+    if (cursor.network !== network) throw Error("Wrong projection");
+    if (cursor.height > head.number.toNumber())
+      throw Error("Archive behind cursor");
+    if (first) {
+      if (
+        cursor.height < +START - 1 ||
+        cursor.height > head.number.toNumber() ||
+        (cursor.hash === null
+          ? cursor.height !== +START - 1
+          : cursor.hash !==
+            (await api.rpc.chain.getBlockHash(cursor.height)).toHex())
+      )
+        throw Error("Stored cursor does not match finalized archive");
+      first = false;
+    }
+    if (stop !== undefined && cursor.height >= stop) break;
+    const h = cursor.height + 1;
+    if (h > head.number.toNumber()) {
+      await wait(3000);
       continue;
-    const m = event.data[0] as unknown as Record<string, { toHex(): string }>;
-    if (m.source.toHex() !== PROGRAM) continue;
-    const raw = m.payload.toHex();
-    if (!/^0x43480[12]/.test(raw)) continue;
-    batch.push({
-      ordinal: i,
-      owner: m.destination.toHex(),
-      payload: raw,
-      message: m.id.toHex(),
-    });
+    }
+    const hash = await api.rpc.chain.getBlockHash(h);
+    const header = await api.rpc.chain.getHeader(hash);
+    if (header.number.toNumber() !== h || header.hash.toHex() !== hash.toHex())
+      throw Error("Header mismatch");
+    const records = await (await api.at(hash)).query.system.events();
+    const batch = [];
+    for (const [i, { event }] of Array.from(records).entries()) {
+      if (event.section !== "gear" || event.method !== "UserMessageSent")
+        continue;
+      const m = event.data[0] as unknown as Record<string, { toHex(): string }>;
+      if (m.source.toHex() !== PROGRAM) continue;
+      const raw = m.payload.toHex();
+      if (!/^0x43480[12]/.test(raw)) continue;
+      batch.push({
+        ordinal: i,
+        owner: m.destination.toHex(),
+        payload: raw,
+        message: m.id.toHex(),
+      });
+    }
+    await commitBlock(
+      db,
+      network,
+      h,
+      hash.toHex(),
+      header.parentHash.toHex(),
+      batch,
+    );
+  } catch (e) {
+    if (
+      !(e instanceof Error) ||
+      !/WebSocket is not connected|disconnected|connection closed|ECONNRESET|socket hang up/i.test(
+        e.message,
+      )
+    )
+      throw e;
+    console.warn(
+      "RPC interrupted. Waiting to verify identity and cursor before resuming.",
+    );
+    first = true;
+    lastHealth = 0;
+    await wait(backoff);
+    backoff = Math.min(15000, backoff * 2);
   }
-  await commitBlock(
-    db,
-    network,
-    h,
-    hash.toHex(),
-    header.parentHash.toHex(),
-    batch,
-  );
 }
 
 clearInterval(watchdog);
