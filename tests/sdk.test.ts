@@ -292,3 +292,14 @@ it("rejects chain switches and unhealthy peers", async () => {
   peers = 0;
   await expect(identity(api, "mainnet")).rejects.toThrow();
 });
+import { limit } from "../app/rate";
+it("bounds concurrent API use and recovers in the next interval", () => {
+  const allowed = limit(3, 1000);
+  expect([1, 2, 3, 4].map(() => allowed(1000))).toEqual([
+    true,
+    true,
+    true,
+    false,
+  ]);
+  expect(allowed(2000)).toBe(true);
+});

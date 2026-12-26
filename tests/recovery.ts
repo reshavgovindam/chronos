@@ -78,3 +78,22 @@ await db.end();
 console.log(
   "PASS rollback, reconnect, replay, network, parent, gap and resume",
 );
+const monitor = await connect();
+process.env.GENESIS = "de";
+process.env.PROGRAM = "mo";
+const health = await import("../app/api/health/route.ts");
+await monitor.query(
+  "insert into index_health values(true,'demo',101,now(),now())",
+);
+assert.equal((await health.GET()).status, 200);
+await monitor.query(
+  "update index_health set advanced=now()-interval '4 minutes'",
+);
+assert.equal((await health.GET()).status, 503);
+process.env.PROGRAM = "other";
+assert.equal(
+  (await GET(new Request("http://localhost/api/events"))).status,
+  503,
+);
+await monitor.end();
+console.log("PASS stalled finality, health and mixed network rejection");

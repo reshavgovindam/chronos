@@ -1,5 +1,7 @@
 import pg from "pg";
 import { phases } from "../../../sdk.ts";
+import { limit } from "../../rate.ts";
+const allow = limit(240, 60000);
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
   max: 4,
@@ -10,6 +12,11 @@ const pool = new pg.Pool({
 export async function GET(req: Request) {
   if (process.env.NEXT_PUBLIC_SHOWCASE === "1")
     return new Response(null, { status: 503 });
+  if (!allow())
+    return new Response(null, {
+      status: 429,
+      headers: { "Retry-After": "60" },
+    });
   const params = new URL(req.url).searchParams;
   const job = params.get("job"),
     phase = params.get("phase"),
@@ -37,6 +44,12 @@ and ($4::bigint is null or (block,ordinal)<($4,$5::bigint))
 order by block desc,ordinal desc limit 200) t) events from cursor_state where hash is not null`,
         [job, phase || null, q, ...(before?.split("-") ?? [null, null])],
       );
+      const { GENESIS, PROGRAM } = process.env;
+      if (
+        (GENESIS || PROGRAM || process.env.CHRONOS_ENFORCE_PINS === "1") &&
+        (!GENESIS || !PROGRAM || rows[0]?.network !== GENESIS + PROGRAM)
+      )
+        return new Response(null, { status: 503 });
       if (rows.length)
         return Response.json(rows[0], {
           headers: { "Cache-Control": "no-store" },

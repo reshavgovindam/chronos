@@ -1,0 +1,23 @@
+[Unit]
+Description=CHRONOS receipt API
+After=network-online.target postgresql.service
+StartLimitIntervalSec=0
+
+[Service]
+User=chronos-api
+WorkingDirectory=/opt/chronos
+EnvironmentFile=/etc/chronos/api.env
+Environment=CHRONOS_ENFORCE_PINS=1
+Environment=CHRONOS_LAB=0 NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/env node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3150
+Restart=always
+RestartSec=15s
+TimeoutStopSec=30s
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

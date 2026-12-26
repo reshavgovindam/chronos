@@ -33,3 +33,9 @@ psql -X -v ON_ERROR_STOP=1 -U chronos_write -c "insert into cursor_state values(
 test "$(psql -X -U chronos_read -Atc "select height from cursor_state")" = 0
 test "$(psql -X -U chronos_read -Atc "select has_table_privilege('receipts','INSERT')")" = f
 echo 'PASS restricted read and write roles'
+snapshot=$(BACKUP_DIR="$dir/backups" PGDATABASE=chronos_drill bash scripts/backup.sh backup)
+bash scripts/backup.sh restore "$snapshot" chronos_restore_drill
+test "$(psql -X -d chronos_restore_drill -Atc 'select count(*) from receipts')" = 2
+if bash scripts/backup.sh restore "$snapshot" chronos_drill; then exit 1; fi
+if bash scripts/backup.sh restore "$snapshot" chronos_restore_drill 2>/dev/null; then exit 1; fi
+echo 'PASS scheduled backup format, isolated restore and overwrite rejection'

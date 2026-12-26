@@ -1,0 +1,10 @@
+[Unit]
+Description=CHRONOS readiness and finality check
+After=chronos-api.service
+
+[Service]
+Type=oneshot
+DynamicUser=true
+ExecStart=/usr/bin/curl -fsS --max-time 8 http://127.0.0.1:3150/api/health
+NoNewPrivileges=true
+ProtectSystem=strict

@@ -23,6 +23,7 @@ try {
       {
         env: {
           ...process.env,
+          CHRONOS_NETWORK: "gear-dev",
           RPC: localRPC,
           GENESIS: localGenesis,
           PROGRAM: env.PROGRAM,

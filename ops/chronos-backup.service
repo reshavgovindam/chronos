@@ -1,0 +1,17 @@
+[Unit]
+Description=CHRONOS native PostgreSQL backup
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=chronos-backup
+EnvironmentFile=/etc/chronos/backup.env
+Environment=BACKUP_DIR=/var/lib/chronos-backup
+StateDirectory=chronos-backup
+StateDirectoryMode=0700
+ExecStart=/bin/bash /opt/chronos/scripts/backup.sh backup
+ProtectSystem=strict
+ProtectHome=true
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077

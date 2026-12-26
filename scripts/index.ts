@@ -19,9 +19,37 @@ const stop = process.env.CHRONOS_STOP_HEIGHT
   : undefined;
 if (stop !== undefined && (!Number.isSafeInteger(stop) || stop < +START))
   throw Error("Invalid stop height");
+import { networks, identity } from "../app/network.ts";
+const mode = process.env.CHRONOS_NETWORK ?? "testnet";
+if (mode !== "testnet" && mode !== "gear-dev" && mode !== "mainnet")
+  throw Error("Explicit network profile required");
+if (networks[mode].genesis !== GENESIS || networks[mode].url !== RPC)
+  throw Error("Endpoint mismatch");
+const watchdog = setInterval(() => {
+  if (Date.now() - progress > 90000) {
+    console.error("Index stalled");
+    process.exit(75);
+  }
+}, 5000);
+let progress = Date.now();
 const api = await GearApi.create({ providerAddress: RPC });
 if (api.genesisHash.toHex() !== GENESIS) throw Error("Genesis mismatch");
-const db = new pg.Client({ connectionString: DATABASE_URL });
+await identity(api, mode);
+if (mode === "mainnet" || process.env.CHRONOS_ENFORCE_PINS === "1") {
+  if (
+    !process.env.CODE ||
+    (await api.program.codeId(PROGRAM as `0x${string}`)) !== process.env.CODE ||
+    api.specVersion !== Number(process.env.SPEC_VERSION)
+  )
+    throw Error("Runtime or program mismatch");
+}
+const runtime = api.specVersion;
+const db = new pg.Client({
+  connectionString: DATABASE_URL,
+  connectionTimeoutMillis: 6000,
+  statement_timeout: 15000,
+});
+db.on("error", () => process.exit(75));
 await db.connect();
 const network = api.genesisHash.toHex() + PROGRAM;
 await db.query(
@@ -29,14 +57,40 @@ await db.query(
   [network, +START - 1],
 );
 let first = true;
+let lastHealth = 0;
 while (true) {
-  const head = await api.rpc.chain.getHeader(
-    await api.rpc.chain.getFinalizedHead(),
-  );
+  const finalHash = await api.rpc.chain.getFinalizedHead();
+  const head = await api.rpc.chain.getHeader(finalHash);
+  progress = Date.now();
+  if (head.hash.toHex() !== finalHash.toHex() || api.specVersion !== runtime)
+    throw Error("Network changed");
+  if (progress - lastHealth >= 5000) {
+    await identity(api, mode);
+    if (
+      (await api.rpc.chain.getBlockHash(head.number.toNumber())).toHex() !==
+      finalHash.toHex()
+    )
+      throw Error("Finalized fork");
+    if (
+      Math.abs(
+        Date.now() - (await api.query.timestamp.now.at(finalHash)).toNumber(),
+      ) > 120000
+    )
+      throw Error("Stale finality");
+    const written = await db.query(
+      "insert into index_health values(true,$1,$2,now(),now()) on conflict(singleton) do update set observed=now(), advanced=case when index_health.finalized < excluded.finalized then now() else index_health.advanced end, finalized=excluded.finalized where index_health.network=excluded.network and index_health.finalized<=excluded.finalized",
+      [network, head.number.toNumber()],
+    );
+    if (written.rowCount !== 1)
+      throw Error("Monitor network or height mismatch");
+    lastHealth = progress;
+  }
   const {
     rows: [cursor],
   } = await db.query("select * from cursor_state");
   if (cursor.network !== network) throw Error("Wrong projection");
+  if (cursor.height > head.number.toNumber())
+    throw Error("Archive behind cursor");
   if (first) {
     if (
       cursor.height < +START - 1 ||
@@ -85,5 +139,6 @@ while (true) {
   );
 }
 
+clearInterval(watchdog);
 await db.end();
 await api.disconnect();

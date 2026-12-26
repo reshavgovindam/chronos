@@ -9,6 +9,7 @@ import "./workspace.css";
 import { Landing, rooms, Seal } from "./art";
 import { useEffect, useState } from "react";
 import {
+  preview,
   actions,
   reconcile,
   emergencyPause,
@@ -83,6 +84,11 @@ export default function Studio() {
   const [notice, report] = useState("");
   const [gas, limit] = useState(300);
   const steps = p.steps;
+  const ticks = Math.min(
+    10,
+    p.budget,
+    p.runs * steps.reduce((n, [op]) => n + ([2, 17].includes(op) ? 3 : 1), 0),
+  );
   async function run(fn: () => Promise<string>) {
     try {
       s(await fn());
@@ -231,6 +237,11 @@ export default function Studio() {
                 />
               </label>
               <p>
+                Initial reservation estimate · {ticks * 26} billion gas for up
+                to {ticks} calls, excluding overhead.{" "}
+                {gas <= ticks * 26
+                  ? "Selected limit cannot cover the reservation and overhead."
+                  : ""}{" "}
                 16 active jobs · 128 lifetime IDs · 32 resource slots. Funding
                 covers up to 10 calls per window at 26 billion reserved gas per
                 tick. Resume an underfunded job to refill. Up to {p.budget * 5}{" "}
@@ -247,7 +258,19 @@ export default function Studio() {
           )}
           {showcase ? (
             <div className="lab">
-              <small>Unsigned draft · preview only</small>
+              <small>Unsigned draft · local simulation only</small>
+              {!validate(p).errors.length && (
+                <details>
+                  <summary>Simulate current workflow</summary>
+                  <p>{preview(p).state} · simulated from empty state</p>
+                  {preview(p).rows.map((step, i) => (
+                    <p key={i}>
+                      Block {step.time} · {operations[p.steps[step.index][0]]} ·{" "}
+                      {step.result}
+                    </p>
+                  ))}
+                </details>
+              )}
               <p>
                 Editing this plan does not change the recorded Membership expiry
                 example.

@@ -23,7 +23,7 @@ for (const width of [1440, 390])
     await expect(page.locator("h1")).toContainText(/archive/i);
     await page.getByLabel("Phase", { exact: true }).selectOption("Done");
     await expect(page.locator(".receipt")).toHaveCount(1);
-    await page.locator("summary").first().click();
+    await page.locator(".receipt summary").first().click();
     await expect(page.getByText(/Decoded bytes match/)).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),

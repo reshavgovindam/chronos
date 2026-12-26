@@ -1,0 +1,9 @@
+location = /api/events {
+    limit_except GET { deny all; }
+    limit_req zone=chronos_read burst=8 nodelay;
+    limit_req_status 429;
+    proxy_pass http://127.0.0.1:3150;
+    proxy_read_timeout 8s;
+}
+location = /api/lab { return 403; }
+location = /api/health { return 404; }

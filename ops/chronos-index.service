@@ -1,0 +1,22 @@
+[Unit]
+Description=CHRONOS finalized archive indexer
+After=network-online.target postgresql.service
+StartLimitIntervalSec=0
+
+[Service]
+User=chronos-index
+WorkingDirectory=/opt/chronos
+EnvironmentFile=/etc/chronos/index.env
+Environment=CHRONOS_ENFORCE_PINS=1
+ExecStart=/usr/bin/env node --experimental-strip-types scripts/index.ts
+Restart=always
+RestartSec=15s
+TimeoutStopSec=30s
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
