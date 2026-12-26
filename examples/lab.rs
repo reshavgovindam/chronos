@@ -46,6 +46,9 @@ fn main() {
             }
             for (i, l) in r.log().iter().enumerate() {
                 let b = l.payload();
+                if l.source() == p.id() && matches!(b, [240, 0..=1]) {
+                    println!("halt {}", b[1]);
+                }
                 if (l.source() == p.id() && b.starts_with(b"CH"))
                     || (l.source() == t.id() && b.starts_with(&[82, 1]))
                 {

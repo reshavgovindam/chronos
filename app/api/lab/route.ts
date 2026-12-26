@@ -49,13 +49,31 @@ export async function POST(req: Request) {
         maxBuffer: 1048576,
       },
     );
-    const events = [],
+    const events: (ReturnType<typeof decode> & {
+        block: number;
+        ordinal: number;
+        raw: string;
+        message: string;
+        owner: string;
+      })[] = [],
       failures = [],
       records = [];
+    const paused = new Set<number>();
+    let halted = false;
     let height = 0,
       gas = 0;
     for (const line of stdout.trim().split("\n")) {
       const [kind, h, i, message, raw] = line.split(" ");
+      if (kind === "halt") {
+        halted = h === "1";
+        if (halted)
+          for (const r of events)
+            if (
+              r.phase === "Queued" &&
+              events.find((e) => e.job === r.job) === r
+            )
+              paused.add(r.job);
+      }
       if (kind === "end") {
         height = +h;
         gas = +i;
@@ -68,6 +86,7 @@ export async function POST(req: Request) {
         records.push({ block: +h, ...readRecord(bytes) });
         continue;
       }
+      paused.delete(bytes[3]);
       events.unshift({
         ...decode(bytes),
         block: +h,
@@ -78,7 +97,15 @@ export async function POST(req: Request) {
       });
     }
     if (!height) throw Error();
-    return Response.json({ events, failures, records, height, gas });
+    return Response.json({
+      halted,
+      pausedByHalt: [...paused],
+      events,
+      failures,
+      records,
+      height,
+      gas,
+    });
   } catch {
     return new Response(
       "Cannot replay Wasm. Check the lab executable and command limits.",

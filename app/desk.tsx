@@ -22,11 +22,11 @@ export function Desk({
     () => () => {
       quote?.close();
     },
-    [quote],
+    [quote, address, payload, gas],
   );
   async function prepare() {
     b(true);
-    s("Checking testnet deployment and fees…");
+    s("Checking pinned deployment and fees…");
     q(undefined);
     try {
       let raw = payload;
@@ -57,8 +57,11 @@ export function Desk({
   return (
     <div hidden={room !== 2} className="desk">
       <div hidden={room !== 2}>
-        <h2>Testnet / authorization</h2>
-        {process.env.NEXT_PUBLIC_PROGRAM ? (
+        <h2>Development / authorization</h2>
+        {process.env.NEXT_PUBLIC_PROGRAM &&
+        ["testnet", "gear-dev"].includes(
+          process.env.NEXT_PUBLIC_NETWORK || "",
+        ) ? (
           <button
             disabled={
               !address ||
@@ -73,7 +76,7 @@ export function Desk({
             Review transaction
           </button>
         ) : (
-          <p>Signing offline · testnet deployment pins absent</p>
+          <p>Signing offline · development deployment pins absent</p>
         )}
         {!address && process.env.NEXT_PUBLIC_PROGRAM && (
           <p>
@@ -83,12 +86,13 @@ export function Desk({
         {quote && (
           <div>
             <p>
-              Vara Testnet · genesis {quote.genesis} · scheduler {quote.program}{" "}
-              · sender {quote.address}
+              {quote.profile} · runtime {quote.version} · genesis{" "}
+              {quote.genesis} · scheduler {quote.program} · sender{" "}
+              {quote.address}
             </p>
             <p>
-              Zero value · gas limit {quote.gas} · estimated inclusion fee{" "}
-              {quote.fee} base units plus gas
+              Zero value · minimum {quote.minimum} · gas limit {quote.gas} ·
+              estimated inclusion fee {quote.fee} base units plus gas
             </p>
             <p>{quote.raw}</p>
             <p>

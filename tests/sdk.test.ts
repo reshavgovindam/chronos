@@ -59,7 +59,8 @@ it("reads unsigned little endian receipt heights", () => {
 import { vi } from "vitest";
 import { review } from "../app/wallet";
 it("checks destination, zero value, wallet handoff and finalized queue status with an isolated adapter", async () => {
-  const pin = "0x" + "11".repeat(32);
+  const pin = networks["gear-dev"].genesis;
+  vi.stubEnv("NEXT_PUBLIC_NETWORK", "gear-dev");
   vi.stubEnv("NEXT_PUBLIC_GENESIS", pin);
   vi.stubEnv("NEXT_PUBLIC_PROGRAM", pin);
   vi.stubEnv("NEXT_PUBLIC_CODE", pin);
@@ -101,6 +102,19 @@ it("checks destination, zero value, wallet handoff and finalized queue status wi
     },
   }));
   const api = {
+    specName: "vara-testnet",
+    specVersion: 20200,
+    rpc: {
+      chain: { getBlockHash: async () => ({ toHex: () => pin }) },
+      system: {
+        chain: async () => "Development",
+        chainType: async () => "Development",
+        health: async () => ({
+          toJSON: () => ({ isSyncing: false, peers: 0 }),
+        }),
+        properties: async () => ({}),
+      },
+    },
     genesisHash: { toHex: () => pin },
     program: {
       codeId: async () => pin,
@@ -233,4 +247,48 @@ it("gates recovery and bounded refill", () => {
       ],
     }).state,
   ).toBe("Unfunded");
+});
+
+import { networks, transferable, vara, identity } from "../app/network";
+it("refuses public and Mainnet transaction paths before provider access", async () => {
+  for (const profile of ["mainnet", "unknown", ""]) {
+    vi.stubEnv("NEXT_PUBLIC_NETWORK", profile);
+    await expect(review("address", "0xf001")).rejects.toThrow("disabled");
+  }
+  vi.stubEnv("NEXT_PUBLIC_NETWORK", "gear-dev");
+  vi.stubEnv("NEXT_PUBLIC_SHOWCASE", "1");
+  await expect(review("address", "0xf001")).rejects.toThrow("disabled");
+  vi.unstubAllEnvs();
+});
+it("keeps the deposit and handles overlapping holds using integer balances", () => {
+  expect(transferable(10n, 2n, 7n, 1n)).toBe(5n);
+  expect(transferable(10n, 0n, 0n, 1n)).toBe(9n);
+  expect(transferable(3n, 0n, 8n, 1n)).toBe(0n);
+  expect(vara(1234567890123n)).toBe("1.234567890123 VARA");
+});
+it("rejects chain switches and unhealthy peers", async () => {
+  let peers = 5,
+    genesis: string = networks.mainnet.genesis;
+  const api = {
+    specName: "vara",
+    genesisHash: { toHex: () => networks.mainnet.genesis },
+    rpc: {
+      chain: { getBlockHash: async () => ({ toHex: () => genesis }) },
+      system: {
+        chain: async () => "Vara Network",
+        chainType: async () => "Live",
+        health: async () => ({ toJSON: () => ({ peers, isSyncing: false }) }),
+        properties: async () => ({
+          tokenSymbol: ["VARA"],
+          tokenDecimals: [12],
+        }),
+      },
+    },
+  } as unknown as Parameters<typeof identity>[0];
+  await identity(api, "mainnet");
+  genesis = networks.testnet.genesis;
+  await expect(identity(api, "mainnet")).rejects.toThrow();
+  genesis = networks.mainnet.genesis;
+  peers = 0;
+  await expect(identity(api, "mainnet")).rejects.toThrow();
 });

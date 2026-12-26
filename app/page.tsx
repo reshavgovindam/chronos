@@ -1,4 +1,5 @@
 "use client";
+import { Mainnet } from "./mainnet";
 import recording from "./recording.json";
 import { Desk, withIntent } from "./desk";
 import { Builder, Timing } from "./builder";
@@ -9,6 +10,8 @@ import { Landing, rooms, Seal } from "./art";
 import { useEffect, useState } from "react";
 import {
   actions,
+  reconcile,
+  emergencyPause,
   templates,
   operations,
   create,
@@ -89,7 +92,15 @@ export default function Studio() {
   }
   let payload = "";
   try {
-    payload = hex(act ? control(act, job, p.delay) : create(p));
+    payload = hex(
+      act === 11
+        ? reconcile(job)
+        : act === 240 || act === 241
+          ? emergencyPause(act === 240)
+          : act
+            ? control(act, job, p.delay)
+            : create(p),
+    );
   } catch {}
   return (
     <main className={room ? "internal" : ""}>
@@ -138,10 +149,11 @@ export default function Studio() {
       </header>
       {showcase && (
         <output role="note">
-          Public demo · Vara Testnet disconnected · No wallet or live transactions.
-          Observatory and Archive show a recorded local Wasm run.
+          Public demo · Workflows run in local simulation. Mainnet transactions
+          are disabled. Observatory and Archive show a recorded local Wasm run.
         </output>
       )}
+      {showcase && <Mainnet />}
       <output role="status">{status}</output>
       {accounts.length > 0 && (
         <div className="tools">
@@ -219,9 +231,11 @@ export default function Studio() {
                 />
               </label>
               <p>
-                Per submitted command. Includes delayed execution funding. Up to{" "}
-                {p.budget * 5} billion gas allocated to target calls per plan,
-                plus scheduler overhead. Resume may require fresh funding.
+                16 active jobs · 128 lifetime IDs · 32 resource slots. Funding
+                covers up to 10 calls per window at 26 billion reserved gas per
+                tick. Resume an underfunded job to refill. Up to {p.budget * 5}{" "}
+                billion gas allocated to target calls per plan, plus scheduler
+                overhead. Resume may require fresh funding.
               </p>
             </div>
           </div>
@@ -252,6 +266,14 @@ export default function Studio() {
             <>
               {" "}
               <h2>Network commands</h2>
+              <div className="tools">
+                <button onClick={() => a(240)}>Prepare emergency pause</button>
+                <button onClick={() => a(241)}>Prepare lift pause</button>
+              </div>
+              <p>
+                Pausing stops queued work. Pending effects can settle. Resume
+                individual jobs after lifting the pause.
+              </p>
               <div className="tools">
                 <button
                   onClick={async () => {
@@ -300,7 +322,7 @@ export default function Studio() {
                         j(row.job);
                       }}
                     >
-                      Prepare {actions[op]}
+                      Prepare {op === 11 ? "Reconcile" : actions[op]}
                     </button>
                   ))}
                 </div>
@@ -315,6 +337,9 @@ export default function Studio() {
                 value={act}
                 onChange={(ev) => a(+ev.target.value)}
               >
+                <option value={11}>Reconcile</option>
+                <option value={240}>Emergency pause</option>
+                <option value={241}>Lift pause</option>
                 {actions.map((x, k) => (
                   <option value={k} key={x}>
                     {x}
@@ -423,7 +448,7 @@ export default function Studio() {
             ],
             [
               "Encode",
-              "Build an unsigned legacy command for an open demo. Restricted testnet creates require a request ID.",
+              "Inspect the inner plan. Creating a job requires a unique 16-byte request ID.",
               "npm run cli -- encode 0",
             ],
             [

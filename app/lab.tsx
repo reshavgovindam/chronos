@@ -7,11 +7,15 @@ import {
   control,
   readRecord,
   actions,
+  reconcile,
+  emergencyPause,
   type Plan,
   type history,
 } from "../sdk";
 export type PageData = Awaited<ReturnType<typeof history>>;
 type Lab = PageData & {
+  halted: boolean;
+  pausedByHalt: number[];
   gas: number;
   failures: string[];
   records: (ReturnType<typeof readRecord> & { block: number })[];
@@ -21,7 +25,7 @@ export const transitions: Record<string, number[]> = {
   Paused: [2, 3, 4],
   Pending: [5],
   Unfunded: [2, 3, 4],
-  Unknown: [3],
+  Unknown: [11],
   Failed: [3],
 };
 export function useLab() {
@@ -77,6 +81,12 @@ export function LabPanel({
     data?.events.filter(
       (r, i, a) => i === a.findIndex((e) => r.job === e.job),
     ) ?? [];
+  const halted = data?.halted ?? false;
+  const active = jobs.filter(
+    (r) => !["Cancelled", "Failed", "Done"].includes(r.phase),
+  );
+  const occupied =
+    p.slot !== undefined && active.some((r) => r.slot === p.slot);
   const send = (bytes: Uint8Array) =>
     play([...log, gas + ":" + hex(bytes).slice(2)]);
   const ok = Number.isInteger(gas) && gas >= 10 && gas <= 750;
@@ -92,12 +102,22 @@ export function LabPanel({
         <div className="tools">
           <button
             className="primary"
-            disabled={!valid || !ok}
+            disabled={
+              !valid ||
+              !ok ||
+              halted ||
+              occupied ||
+              active.length >= 16 ||
+              jobs.length >= 128
+            }
             onClick={() =>
               send(keyedCreate(p, crypto.getRandomValues(new Uint8Array(16))))
             }
           >
             Schedule locally
+          </button>
+          <button disabled={!ok} onClick={() => send(emergencyPause(!halted))}>
+            {halted ? "Lift pause" : "Emergency pause"}
           </button>
           <label>
             Blocks
@@ -124,6 +144,13 @@ export function LabPanel({
             Reset lab
           </button>
         </div>
+        <p>
+          {active.length}/16 active · {jobs.length}/128 lifetime ·{" "}
+          {halted
+            ? "Paused globally. Lift pause before resuming individual jobs."
+            : "Dispatch enabled"}
+          {occupied ? " · Slot already active. Choose another resource." : ""}
+        </p>
         <output>{busy ? "Replaying compiled contracts…" : error}</output>
         {data && (
           <p>
@@ -134,38 +161,47 @@ export function LabPanel({
         {data?.failures.map((f) => (
           <output key={f}>{f}</output>
         ))}
-        {jobs.map((r) => (
-          <div className="jobrow" key={r.job}>
-            <b>
-              #{r.job} · {r.phase}
-            </b>{" "}
-            <span>
-              Step {r.step + 1} / {r.remaining} calls left{" "}
-              {r.slot != null ? " / Slot " + r.slot : ""}{" "}
-              {["Queued", "Pending"].includes(r.phase)
-                ? " / Height " + r.due
-                : ""}
-            </span>
-            {[...(transitions[r.phase] ?? []), 7].map((n) => (
-              <button
-                key={n}
-                disabled={
-                  !ok ||
-                  (n === 4 &&
-                    (!Number.isInteger(p.delay) ||
-                      p.delay < 1 ||
-                      p.delay > 255)) ||
-                  (n === 6 && data!.height + 1 <= r.due + 32) ||
-                  (n === 5 && data!.height + 1 < r.due)
-                }
-                onClick={() => send(control(n, r.job, p.delay))}
-              >
-                {actions[n]}
-                {n === 4 ? " +" + p.delay : ""}
-              </button>
-            ))}
-          </div>
-        ))}
+        {jobs
+          .map((r) =>
+            data!.pausedByHalt.includes(r.job) ? { ...r, phase: "Paused" } : r,
+          )
+          .map((r) => (
+            <div className="jobrow" key={r.job}>
+              <b>
+                #{r.job} · {r.phase}
+              </b>{" "}
+              <span>
+                Step {r.step + 1} / {r.remaining} calls left{" "}
+                {r.slot != null ? " / Slot " + r.slot : ""}{" "}
+                {["Queued", "Pending"].includes(r.phase)
+                  ? " / Height " + r.due
+                  : ""}
+              </span>
+              {[...(transitions[r.phase] ?? []), 7].map((n) => (
+                <button
+                  key={n}
+                  disabled={
+                    !ok ||
+                    (halted && [2, 4].includes(n)) ||
+                    (n === 4 &&
+                      (!Number.isInteger(p.delay) ||
+                        p.delay < 1 ||
+                        p.delay > 255)) ||
+                    (n === 6 && data!.height + 1 <= r.due + 32) ||
+                    (n === 5 && data!.height + 1 < r.due)
+                  }
+                  onClick={() =>
+                    send(
+                      n === 11 ? reconcile(r.job) : control(n, r.job, p.delay),
+                    )
+                  }
+                >
+                  {n === 11 ? "Reconcile" : actions[n]}
+                  {n === 4 ? " +" + p.delay : ""}
+                </button>
+              ))}
+            </div>
+          ))}
         <div className="tools">
           <label>
             Target slot
