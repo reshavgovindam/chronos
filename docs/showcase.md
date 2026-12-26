@@ -2,7 +2,7 @@
 
 **Recorded local Wasm example · no live blockchain activity**
 
-Start [showcase mode](../README.md#run-the-showcase). The public view uses a fixed local recording. To run an edited workflow yourself, use the full lab instructions below.
+Start [showcase mode](../README.md#run-the-showcase-locally). The public view uses a fixed local recording. To run an edited workflow yourself, use the full lab instructions below.
 
 1. Open **Templates** and choose **Membership expiry**. In **Studio**, inspect the grant and expiry operations. Both use record 0.
 2. Open **Scheduler** to adjust the interval, number of cycles and maximum calls. Inspect the unsigned draft. The public view cannot submit it.

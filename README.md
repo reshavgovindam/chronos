@@ -4,7 +4,9 @@
 
 Design a graph, set the delay between calls and trace what happens when the target replies. The Rust scheduler uses delayed messages, gas reservations and correlated replies. The browser lets you inspect each step.
 
-**Release status — local demonstration.** No deployed program, signed transaction or live execution has been verified. The [Vara L1 testnet connectivity report](reports/external.md) records the unavailable RPC endpoints. No funds or wallet are needed to explore CHRONOS.
+**[Open the public showcase](https://chronos-pi-liard.vercel.app/) · [Try a template](https://chronos-pi-liard.vercel.app/#templates) · [Inspect recorded receipts](https://chronos-pi-liard.vercel.app/#archive)**
+
+**Execution status — recorded local Wasm.** No deployed program, signed transaction or live execution has been verified. The [Vara L1 testnet connectivity report](reports/external.md) records the unavailable RPC endpoints. No funds or wallet are needed to explore CHRONOS.
 
 ![CHRONOS Studio showing a conditional workflow with two branches](reports/views/1440-studio.jpg)
 
@@ -22,7 +24,13 @@ Design a graph, set the delay between calls and trace what happens when the targ
 
 The public showcase uses a [recorded local session](app/recording.json) for Membership expiry. Editing a draft does not alter that recording. The showcase has no wallet authorization, public Wasm runner or live database feed.
 
-## Run the showcase
+## Production verification
+
+On 26 December 2026, the Vercel deployment of [v0.1.0-showcase](https://github.com/reshavgovindam/chronos/releases/tag/v0.1.0-showcase) passed anonymous Chromium checks across all seven rooms at 1440 × 960 and 390 × 844. Checks covered artwork loading, WebGL scroll and manual rotation, all 15 template entries, editing a membership workflow and opening its unsigned draft.
+
+Observatory and Archive displayed the five recorded gTest receipts. All five decoded correctly and the exported receipts matched the bundled recording. No wallet controls, RPC requests or WebSocket activity were observed. The showcase returned HTTP 403 for POST /api/lab and 503 for GET /api/events.
+
+## Run the showcase locally
 
 Use Linux with Node 22.24.0 and npm 10.9.9. Start in a fresh checkout of this repository.
 
