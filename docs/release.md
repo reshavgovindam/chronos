@@ -1,0 +1,32 @@
+# Exhibition release candidate
+
+[External readiness and staged unsigned calls](external.md)
+
+## Local evidence
+Build with the README toolchain. Run bash scripts/contracts.sh before the network tests, then sha256sum -c reports/wasm.sha256 on this toolchain. A file checksum is distinct from the Vara code ID. The 6 engine tests and 12 gTest cases include a 20 billion unit funding failure followed by resume, generation replacement, cancellation, bounded recurrence, request reuse, quota pressure and all eight recipes. Gas in the test output is for gTest only. The tests deploy both Wasm programs in memory.
+
+The Next production build uses webpack with the Next assertion module for Gear JS. npm test checks the SDK and a mocked wallet transport. npm run browser starts the production server on loopback. Fixture receipts are limited to tests. The original 14 screenshots in reports/views use reduced motion and include a manually rotated installation. The twelve Chromium cases cover graph editing, all rooms at two widths, persisted drafts, snapshot inspection, offline errors and an SVG fallback.
+
+Run bash scripts/drill.sh with native PostgreSQL 16 as an unprivileged user. The disposable socket-only instance tests atomic cursor commits, a malformed second receipt, rollback, reconnect, replay, gap and network rejection, restore and role privileges. Rehearsal uses synthetic blocks. The Gear RPC adapter still needs a real finalized stream. CI runs the drill and both browser modes. No deployment workflow signs messages.
+
+## Restricted testnet commissioning
+1. Obtain explicit approvals for publication, wallet use and costs. Verify the intended network genesis independently. Deploy the probe with empty initialization and verify its code ID. Archive the extrinsic, finalized block and actor ID.
+2. Use the intended operator as scheduler initializer. Send the raw probe ID followed by 01 in hex. Verify the initialization transaction bytes, restricted flag and scheduler code ID independently. The scheduler stores one fixed target. From the registry initializer bind that scheduler once with the output of npm run cli -- bind followed by its actor ID. Verify the finalized binding before testing record plans. An incorrect binding requires a fresh registry. Run node scripts/preflight.mjs for artifact verification. For a read-only deployment check additionally configure TARGET and TARGET_CODE alongside the other network pins and run node scripts/preflight.mjs --network. This checks deployment code IDs, genesis and archive access but cannot verify the constructor or binding. A scheduler code ID alone cannot verify constructor arguments.
+3. Start the native database with scripts/local.sh start. Set GENESIS, PROGRAM, CODE to lower-case 32-byte hex values including 0x, START to the scheduler deployment block, RPC to a trusted archive endpoint, and GAS to the operator-approved gas limit in base units. Export the corresponding public values before npm run build through NEXT_PUBLIC_GENESIS, NEXT_PUBLIC_PROGRAM, NEXT_PUBLIC_CODE and NEXT_PUBLIC_GAS at build time. Rebuild after changes. Indexing must use the same program and genesis. Start scripts/local.sh index in a separate terminal after preflight passes. This uses the private native writer login. Never attach a PostgreSQL 17 data volume to 16. Use a compatible server and logical migration.
+4. The wallet path uses the Vara testnet endpoint from the installed Gear JS README. Check the displayed sender, destination, command, limit and estimated fee before requesting the extension signature. Funds can be consumed by gas despite zero attached value. The configured gas limit must cover the RPC estimate plus 20 percent. A minimal successful handle can still leave Unfunded. Measure delayed costs separately. The wallet stores a random request ID for each address and create payload in this browser. Repeated identical requests intentionally reuse it. Clearing local storage or using another browser loses that protection. Use keyedCreate in the SDK with a fresh ID only for an intentionally distinct job.
+5. Inspect finalized queue and execution separately. For one pulse expect Queued, Pending and Done. Compare owner snapshot with indexed receipts. Exercise pause across the old deadline, reschedule, cancel, gas recovery, busy and malformed results. Save height, hash, ordinal, program IDs, actual cost and raw receipts. Do not repeat uncertain work. Stop the writer, restart and verify continuity against archive data.
+6. If verification fails, disable signing by rebuilding without the program pin and pause eligible jobs with authorization. Preserve dumps and event evidence. A UI rollback cannot undo chain state. Rehearse restore in an isolated database and validate the cursor against the archive before reconnecting. Reject any automatic migration of pending jobs.
+
+## Mainnet hold
+Mainnet access is intentionally absent. Require an independent review, target code and initialization verification, a capacity and retention design, authenticated operations, monitored redundant RPC infrastructure, key governance and network-specific gas measurements. The fixed probe is unsuitable for assets. The scheduler has no global stop or automatic timeout service. No external publication or signed testnet proof accompanies this release.
+
+
+## Read-only Single pulse check
+
+Use the default Single pulse template as the only in-flight request on a fresh restricted scheduler. Persist the keyed bytes and review the included extrinsic against them. After approval and finalization, export the commissioning pins above plus OWNER (32-byte public key), JOB (decimal job ID), TX (extrinsic hash), QUEUE (queued message ID), FROM (inclusion height) and TO (finalized height after completion, at most FROM + 128). Use lowercase 0x-prefixed hashes. Run
+
+```sh
+node --experimental-strip-types scripts/preflight.mjs --pulse
+```
+
+The command checks the local code IDs, deployment pins, finalized range, parent links, direct zero-value keyed Single pulse transaction and queue participants. It requires exactly three matching owner/job receipts with the expected five-block delay, budgets and generation. A snapshot during this window introduces an extra receipt and fails the strict check. Preserve output with the operator evidence. The receipt format omits the create request ID. Concurrent creates can make attribution ambiguous. Check constructor, binding, request bytes, actual fees and target effects independently. Never retry automatically on a missing receipt.

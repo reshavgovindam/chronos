@@ -1,0 +1,9 @@
+target
+node_modules
+.next
+reports
+.env*
+*.dump
+*.log
+test-results
+.git

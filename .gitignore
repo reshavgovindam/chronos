@@ -1,0 +1,17 @@
+target/
+node_modules/
+.next/
+.env*
+*.tsbuildinfo
+test-results/
+*.dump
+next-env.d.ts
+.vercel/
+*.log
+*.sql.gz
+*.backup
+*.sqlite*
+*.pem
+*.key
+wallet/
+backups/

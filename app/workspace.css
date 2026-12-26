@@ -1,0 +1,300 @@
+.internal .mast {
+  padding: 20px 0;
+  align-items: center;
+}
+.internal .mast h1 {
+  font-size: clamp(41px, 4.5vw, 78px);
+  margin-top: 4px;
+}
+.internal .mast svg {
+  height: 74px;
+  width: 110px;
+}
+.work,
+.internal .desk {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.work h2,
+.internal .desk h2 {
+  font-size: 32px;
+  letter-spacing: -0.045em;
+}
+.work button,
+.work input,
+.work select,
+.internal .desk button {
+  padding: 7px 10px;
+  min-height: 36px;
+}
+.tools,
+.jobrow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  border-block: var(--hair);
+}
+.tools input[type="search"] {
+  width: min(100%, 260px);
+}
+.tools .primary {
+  margin-left: auto;
+}
+.tools label,
+.jobrow span {
+  margin: 0;
+}
+.editor {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr) 233px;
+  border-bottom: var(--hair);
+}
+.palette,
+.inspector {
+  padding: 17px 12px 16px 0;
+  border-right: var(--hair);
+}
+.inspector {
+  padding: 17px 0 16px 14px;
+  border-left: var(--hair);
+  border-right: 0;
+}
+.palette {
+  max-height: 524px;
+  overflow: auto;
+}
+.palette input,
+.palette button,
+.inspector > button,
+.inspector > select {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.palette button {
+  border: none;
+  border-bottom: var(--hair);
+  font-size: 13px;
+  padding-left: 0;
+}
+.palette input,
+.inspector > select {
+  margin: 10px 0;
+}
+.inspector > button {
+  margin: 5px 0;
+}
+.editor article {
+  min-width: 0;
+}
+.editor article p {
+  font-size: 13px;
+  margin: 12px;
+}
+.editor article p[role="status"] {
+  color: var(--blue);
+}
+.editor .graph {
+  height: 428px;
+}
+.editor .react-flow__node-action {
+  background: var(--paper);
+  border: 1px solid var(--wine);
+  font-size: 12px;
+}
+.editor .react-flow__node-action.selected {
+  background: var(--wine);
+  color: var(--paper);
+}
+.action {
+  width: 166px;
+  padding: 14px 18px 14px 10px;
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+}
+.action span {
+  position: absolute;
+  right: 6px;
+  line-height: 28px;
+  font-size: 10px;
+}
+.action .react-flow__handle {
+  background: var(--blue);
+  width: 10px;
+  height: 10px;
+}
+.editor .react-flow__edge-textbg {
+  fill: var(--paper);
+}
+.work .line {
+  margin: 0;
+  padding-bottom: 8px;
+}
+.schedule {
+  border-top: var(--hair);
+  display: grid;
+  grid-template-columns: 1.1fr 0.8fr 1fr;
+  gap: 4vw;
+  padding: 18px 0;
+}
+.schedule h2 {
+  margin: 5px 0;
+}
+.schedule a,
+.lab a {
+  text-decoration: underline;
+  color: var(--blue);
+}
+.schedule .timing {
+  max-width: 310px;
+}
+.lab,
+.stream {
+  padding: 20px 24px;
+  background: #efe7d6;
+}
+.lab fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0 0 16px;
+}
+.lab .primary {
+  margin: 0;
+}
+.lab details {
+  margin: 12px 0;
+}
+.lab pre {
+  white-space: pre-wrap;
+}
+.lab .jobrow {
+  border-top: 0;
+}
+.stream {
+  background: var(--wine);
+  color: var(--paper);
+}
+.stream p {
+  margin: 5px 0;
+}
+.receipt {
+  border-bottom: var(--hair);
+  padding: 13px 0;
+}
+.receipt summary:hover {
+  color: var(--blue);
+}
+.internal .library a {
+  padding: 9px 0;
+}
+.internal .library h2 {
+  font-size: clamp(25px, 2.3vw, 40px);
+}
+.internal .library svg {
+  height: 60px;
+}
+@media (max-width: 1000px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr) 215px;
+  }
+  .palette {
+    grid-column: 1/-1;
+    display: flex;
+    overflow-x: auto;
+    align-items: center;
+    border-right: 0;
+    border-bottom: var(--hair);
+    padding: 4px 0;
+    gap: 10px;
+  }
+  .palette > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .palette input {
+    width: 150px;
+  }
+  .palette button {
+    width: auto;
+    border-bottom: none;
+  }
+  .schedule {
+    grid-template-columns: 1fr 1fr;
+  }
+  .schedule > div:last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 680px) {
+  .internal .mast svg {
+    width: 65px;
+  }
+  .work button,
+  .work select {
+    max-width: 100%;
+  }
+  .editor,
+  .schedule {
+    display: block;
+  }
+  .palette {
+    max-width: 100%;
+  }
+  .inspector {
+    border: 0;
+    padding: 8px 0;
+  }
+  .editor .graph {
+    height: 290px;
+  }
+  .tools .primary {
+    margin-left: 0;
+  }
+  .work .tools,
+  .work .jobrow {
+    gap: 6px;
+  }
+  .work .schedule .timing {
+    max-width: none;
+  }
+  .lab,
+  .stream {
+    padding: 15px;
+  }
+  .work label {
+    gap: 6px;
+  }
+  .work footer {
+    gap: 10px;
+  }
+  .work .tools input[type="search"] {
+    width: 100%;
+  }
+}
+.internal .library a > div {
+  flex: 1;
+}
+.internal .library a > div small {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+.guide {
+  max-width: 640px;
+  margin: 36px 0;
+}
+.guide a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.internal .library a > div h2 {
+  margin-bottom: 4px;
+}
+@media (max-width: 680px) {
+  .internal .library a > div small {
+    font-size: 10px;
+  }
+}
