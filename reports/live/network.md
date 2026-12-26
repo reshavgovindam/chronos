@@ -1,0 +1,5 @@
+# Phase 13 · 2026-12-26
+
+[Gear SDK](https://github.com/gear-tech/gear/blob/6a2a3d4ece1c10d52b23a843de8445d03708c196/vara/sdk/gsdk/src/api.rs) still lists testnet.vara.network and rpc.vara.network. The latter is mainnet and was excluded. No Vara.eth queries. Both the historical testnet and testnet.vara-network.io failed ENOTFOUND. Google DNS returned status 3 for testnet.vara.network. The dRPC alternative returned Unknown network. No public finality, runtime, fee or deployment evidence.
+
+Downloaded the [official Gear 2.2.1 release](https://github.com/gear-tech/gear/releases/tag/v2.2.1) and matched the GitHub SHA-256 against scripts/gear-local.sh. Development node only, peer count 0. Runtime vara-testnet 20200. Observed finalized heights 6, 7, 17 and 22. The local genesis in scripts/network.mjs is distinct from the historical testnet. Single-authority finality cannot establish public consensus. Both repositories matched their respective SHA-256 manifests. Public builds remap Cargo paths, so their code IDs differ from the original private build.

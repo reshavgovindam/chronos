@@ -1,3 +1,4 @@
+import { admit } from "./network.mjs";
 // No signer, submission or key material. One stage per invocation.
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -48,7 +49,8 @@ export function plan(stage, env) {
   };
 }
 export async function prepare(api, stage, env) {
-  assert.equal(api.genesisHash.toHex(), genesis);
+  if (env.CHRONOS_NETWORK === "gear-dev") await admit(api, env);
+  else assert.equal(api.genesisHash.toHex(), genesis);
   const details = plan(stage, env);
   const {
     owner,
@@ -124,7 +126,7 @@ export async function prepare(api, stage, env) {
   return {
     stage,
     ...details,
-    genesis,
+    genesis: api.genesisHash.toHex(),
     specVersion: api.runtimeVersion.specVersion.toString(),
     finalizedHead: (await api.rpc.chain.getFinalizedHead()).toHex(),
     minimum: String(min),
