@@ -6,13 +6,15 @@ Design a graph, set the delay between calls and trace what happens when the targ
 
 **[Open the public showcase](https://chronos-pi-liard.vercel.app/) · [Try a template](https://chronos-pi-liard.vercel.app/#templates) · [Inspect recorded receipts](https://chronos-pi-liard.vercel.app/#archive)**
 
-**Execution status — recorded local Wasm.** No deployed program, signed transaction or live execution has been verified. The [Vara L1 testnet connectivity report](reports/external.md) records the unavailable RPC endpoints. No funds or wallet are needed to explore CHRONOS.
+**v0.2.0-commissioned** · [Release notes](docs/release.md) · [Roadmap](docs/roadmap.md) · [Finalized development evidence](reports/commission/README.md)
+
+**Live Mainnet reads only.** Connect a compatible browser wallet to inspect an account and its transferable balance. The browser queries Vara directly. Workflows simulate locally and the Archive displays recorded gTest receipts. No transaction, signature or wallet is needed. No contract has been deployed to Mainnet by this release.
 
 ![CHRONOS Studio showing a conditional workflow with two branches](reports/views/1440-studio.jpg)
 
 ## Explore the demonstration
 
-[Five-block membership walkthrough](docs/showcase.md) · [Desktop and mobile gallery](reports/views) · [Verification](reports/rc.md) · [Security limitations](SECURITY.md)
+[Five-block membership walkthrough](docs/showcase.md) · [Desktop and mobile gallery](reports/views) · [Verification](reports/release/verification.md) · [Security limitations](SECURITY.md)
 
 | Room | Try it |
 |---|---|
@@ -22,13 +24,11 @@ Design a graph, set the delay between calls and trace what happens when the targ
 | Observatory | Follow two scheduled calls through five recorded local receipts. |
 | Archive | Filter by phase, inspect raw receipt bytes and export the history. |
 
-The public showcase uses a [recorded local session](app/recording.json) for Membership expiry. Editing a draft does not alter that recording. The showcase has no wallet authorization, public Wasm runner or live database feed.
+The public showcase uses a [recorded local session](app/recording.json) for Membership expiry. Editing a draft does not alter that recording. The showcase offers optional account access and keeps the Wasm runner and receipt database offline. See [privacy and network identity](docs/external.md).
 
-## Production verification
+## Verification
 
-On 26 December 2026, the Vercel deployment of [v0.1.0-showcase](https://github.com/reshavgovindam/chronos/releases/tag/v0.1.0-showcase) passed anonymous Chromium checks across all seven rooms at 1440 × 960 and 390 × 844. Checks covered artwork loading, WebGL scroll and manual rotation, all 15 template entries, editing a membership workflow and opening its unsigned draft.
-
-Observatory and Archive displayed the five recorded gTest receipts. All five decoded correctly and the exported receipts matched the bundled recording. No wallet controls, RPC requests or WebSocket activity were observed. The showcase returned HTTP 403 for POST /api/lab and 503 for GET /api/events.
+[Engineering evidence](reports/release/verification.md) · [Program checksums](reports/wasm.sha256) · [Native operations](docs/native-operations.md) · [Experimental recovery](docs/rc-03.md)
 
 ## Run the showcase locally
 
@@ -86,13 +86,6 @@ Studio → sdk.ts → unsigned bytes → separately authorized Gear message → 
 
 Owner receipts → finalized Gear system events → scripts/index.ts → PostgreSQL → GET /api/events?job=0 → Studio. Only the chain drives jobs. Index downtime affects visibility. A single worker checks genesis plus program identity, follows parents, and commits each height alongside its receipts. RPC finality is trusted. API returns the latest 200 matching snapshots in descending height and event ordinal. Missing projection returns 503.
 
-## Legacy wire protocol v1
-
-For the record protocol and mandatory scheduler binding see [operations](docs/operations.md).
-Initialize probe with empty bytes. For restricted mode initialize chronos with the 32-byte probe actor ID followed by byte 1. The original 32-byte initialization retains open demo behavior. Restricted creates require the deployer and use byte 8, a unique 16-byte request ID and the entire legacy create below. IDs are scoped to the caller and consumed on accepted creation. Commands are raw unsigned octets. Creation uses 0, delay (1–255 blocks), cycles (1–8), dispatch cap (1–32), then one to eight triples of operation, true destination, false destination. Destinations are strictly later zero-based steps or 255 for cycle completion. Step zero begins each cycle. Operations 0 through 5 confirm, return false, report no-effect busy, increment shared counter, test even parity, or return malformed status. Replies 0 and 1 select branches, 2 permits two retries with two and four block delays. All other results become Unknown. No automatic replay after uncertainty.
-
-Controls use opcode and job byte, plus delay for reschedule. 1 pause, 2 resume, 3 cancel, 4 reschedule, 5 expire pending after 32 blocks, 6 flag a missed wake more than 32 blocks overdue, 7 snapshot. Only owner controls are accepted. Resume funds a new generation. Pending cannot be rolled back. Unknown can be abandoned by cancellation after external review. Opcode 9 is private and includes the little-endian generation. Receipts are CH, version 1, job, phase, step, cycles left, dispatches left, retries, then little-endian u32 due height and generation. See sdk.ts for phase order. Due only has scheduling meaning in Queued or Pending.
-
 ## Integration
 ```sh
 npm run cli -- list
@@ -117,7 +110,8 @@ Verify raw payload encoding and estimate gas on the intended runtime before any 
 Run `bash scripts/drill.sh` for an isolated native PostgreSQL 16 recovery test. With verified testnet pins and the native server running, `scripts/local.sh index` checks the deployment and starts one foreground writer. Keep the writer paused during restore. Use `scripts/local.sh backup` and `scripts/local.sh restore FILE` as described above. A restored copy needs its own access grants. Compare cursor hashes against the finalized archive before changing connections. Always isolate databases by chain and program.
 
 ## Release gates
-Inspect reports and SECURITY.md. Build artifacts under target/wasm32v1-none/release are gTest inputs. Before testnet verify runtime imports and optimizer, pin genesis, verify target code, estimate reservations and obtain spending and transaction approval. Rehearse all templates with finalized receipts, restart the index mid-block, compare owner snapshots and measure worst-case gas. For mainnet require audited permissions, migration and capacity policies, independently reproduced artifact hashes, monitored canary and explicit authorization. Halt new submissions on incident and pause queued work individually. No global rollback exists.
+
+Review [security boundaries](SECURITY.md) and [the roadmap](docs/roadmap.md). Mainnet deployment requires independent review, remediation, funding and separate authorization. Preserve the recorded showcase and never submit a draft to an unverified destination.
 
 ## Credits and rights
 

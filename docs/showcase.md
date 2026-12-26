@@ -1,6 +1,6 @@
 # Five blocks of membership
 
-**Recorded local Wasm example · no live blockchain activity**
+**Recorded local Wasm example · separate from live read-only Mainnet data**
 
 Start [showcase mode](../README.md#run-the-showcase-locally). The public view uses a fixed local recording. To run an edited workflow yourself, use the full lab instructions below.
 
